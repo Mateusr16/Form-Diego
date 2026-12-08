@@ -1,5 +1,9 @@
 # Diário de bordo — Memórias da Formatura (Odontologia)
 
+## 08/12/2026 — Números e capítulos
+- config.js: "cafés para aguentar as provas" virou "Horas sem dormir"; "1 irmão muito orgulhoso" virou "2 irmãos muito orgulhosos".
+- Linha do tempo: "O primeiro jaleco" e "O primeiro paciente" (o Mateus não sabe esses detalhes) viraram "A dedicação" e "Cuidar de gente", com textos gerais, sem fatos inventados.
+
 ## 08/12/2026 — Nome do formando
 - config.js: `formando` agora é "Diêgo" (pedido do Mateus). Verificar: abertura mostra "Dr. Diêgo".
 

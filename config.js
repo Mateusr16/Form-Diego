@@ -16,7 +16,7 @@ window.CONFIG = {
   curso: "Cirurgião-Dentista",
   turma: "Turma de Odontologia 2026",
   faculdade: "[Nome da faculdade]",
-  data: "[dia] de dezembro de 2026",    // data da colação/formatura
+  data: "10 de dezembro de 2026",    // data da colação/formatura
   deQuem: "Mateus",                     // quem está enviando
 
   /* ----- Números da jornada (aparecem em contadores animados) -----
@@ -24,8 +24,8 @@ window.CONFIG = {
   numeros: [
     { valor: 5,    texto: "anos de faculdade" },
     { valor: 32,   texto: "dentes que ele sabe de cor" },
-    { valor: 1000, texto: "cafés para aguentar as provas", mais: true },
-    { valor: 1,    texto: "irmão muito orgulhoso" }
+    { valor: 1000, texto: "Horas sem dormir", mais: true },
+    { valor: 2,    texto: "irmãos muito orgulhosos" }
   ],
 
   /* ----- Linha do tempo -----
@@ -35,11 +35,11 @@ window.CONFIG = {
      "icone" é o desenho ao lado de cada capítulo. Opções: "dente", "espelho",
      "sonda", "escova", "capelo". Se faltar ou for outro nome, usa "dente". */
   linhaDoTempo: [
-    { quando: "[ano]", titulo: "O começo",            texto: "[Conte como foi a aprovação no vestibular ou o primeiro dia de aula.]", foto: "", icone: "dente" },
-    { quando: "[ano]", titulo: "O primeiro jaleco",   texto: "[Uma lembrança do jaleco branco, das primeiras aulas de anatomia...]", foto: "", icone: "espelho" },
-    { quando: "[ano]", titulo: "O primeiro paciente", texto: "[Quem foi a primeira pessoa a sentar na cadeira dele? Tinha alguém da família servindo de cobaia?]", foto: "", icone: "sonda" },
-    { quando: "[ano]", titulo: "As noites de estudo", texto: "[As madrugadas, as provas difíceis, os amigos da turma.]", foto: "", icone: "escova" },
-    { quando: "2026",  titulo: "Formado!",            texto: "[O dia da colação de grau. Agora é oficial: doutor!]", foto: "", icone: "capelo" }
+    { quando: "2021", titulo: "O começo",            texto: "O início de uma jornada que mudou sua vida, algo surpreendente para quem sempre falava de culinaria.", foto: "", icone: "dente" },
+    { quando: "2022", titulo: "A dedicação",    texto: "Cada aula, cada prova e cada trabalho entregue foram tijolinhos dessa conquista. Nada disso veio fácil, e foi justamente por isso que valeu tanto.", foto: "", icone: "espelho" },
+    { quando: "2023", titulo: "Cuidar de gente", texto: "Mais do que técnica, você aprendeu a cuidar de pessoas: ouvir, acalmar e devolver a alguém a vontade de sorrir.", foto: "", icone: "sonda" },
+    { quando: "2024", titulo: "As noites de estudo", texto: "As madrugadas estudadas para as provas difíceis, os trabalhos impossíveis, os amigos inesquecíveis.", foto: "", icone: "escova" },
+    { quando: "2026",  titulo: "Formado!",            texto: "Agora o dia mais importante: sua formatura. Agora é oficial: doutor!", foto: "", icone: "capelo" }
   ],
 
   /* ----- Nomes dos botões de filtro das fotos -----
@@ -67,8 +67,9 @@ window.CONFIG = {
 
   /* ----- Carta final (cada linha entre aspas é um parágrafo) ----- */
   carta: [
-    "[Escreva aqui a sua mensagem para ele. Pode ser longa: este é o coração da página.]",
-    "[Um segundo parágrafo, se quiser.]"
+    "Diego, ver você chegar até aqui enche o meu coração de orgulho. Foram anos de noites mal dormidas, provas puxadas, clínicas, dúvidas e muita dedicação até finalmente ver o sonho da Odontologia virar realidade. Você enfrentou cada etapa com garra e mostrou o tamanho da sua força e do seu propósito.",
+    "A partir de agora, o seu trabalho não vai apenas devolver sorrisos — ele vai transformar dias, autoestima e histórias de gente que nem imagina o quanto um bom cuidado muda a vida. Que nunca falte paciência, ética, amor pela profissão e aquela vontade de crescer que sempre te trouxe tão longe.",
+    "Saiba que eu vou estar sempre na torcida e ao seu lado em cada novo passo dessa caminhada. Parabéns, meu irmão, você merece cada vitória desse diploma!"
   ],
   assinatura: "Com orgulho, seu irmão Mateus",
 
