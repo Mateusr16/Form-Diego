@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!--
+  PÁGINA DE MEMÓRIAS — formatura em Odontologia.
+  Você NÃO precisa mexer aqui.
+    • Nome, textos, linha do tempo, recados ... config.js
+    • Fotos, vídeos e música ................. pastas em "assets" + duplo clique em atualizar-galeria.bat
+    • Cores e fontes ......................... assets/css/style.css
+  Passo a passo em LEIA-ME.txt
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2b141c">
+<title>Memórias da formatura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="locked">
+<div class="padrao" aria-hidden="true"></div><div class="blob b1" aria-hidden="true"></div><div class="blob b2" aria-hidden="true"></div>
+
+<!-- ícones reutilizados -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="dente" viewBox="0 0 24 24"><path d="M12 3.2c-1.6-.9-3-1.2-4.6-1.2C4.7 2 3 3.9 3 6.6c0 1.6.5 2.8 1 4 .5 1.2.7 2.4.8 3.9.3 3.6 1 7.5 2.9 7.5 1.5 0 1.9-2.1 2.3-4.1.3-1.6.7-3 2-3s1.7 1.4 2 3c.4 2 .8 4.1 2.3 4.1 1.9 0 2.6-3.9 2.9-7.5.1-1.5.3-2.7.8-3.9.5-1.2 1-2.4 1-4C21 3.9 19.3 2 16.6 2c-1.6 0-3 .3-4.6 1.2z"/></symbol>
+  <symbol id="capelo" viewBox="0 0 24 24"><path d="M12 3 1 8.5 12 14l9-4.5V16h2V8.5L12 3zm-6 9.3V16c0 1.9 2.7 3.5 6 3.5s6-1.6 6-3.5v-3.7L12 15.3l-6-3z"/></symbol>
+  <!-- ícones de linha (stroke) -->
+  <symbol id="esculapio" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M12 2.5v19"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M9.5 21.5h5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M15 4.5c0-1.4-1.3-2.5-3-2.5S9 3.4 9 4.9c0 1.5 1.4 2.1 3 2.9s3 1.5 3 3.1-1.3 2.6-3 2.6-3-1.1-3-2.5"/></symbol>
+  <symbol id="espelho" viewBox="0 0 24 24"><circle cx="14.5" cy="9.5" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M10.2 13.8 4 20"/></symbol>
+  <symbol id="sonda" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M3.5 20.5 14 10c1-1 2.3-3 4.8-3.3 1.2-.1 1.6.9.9 1.7-.8.9-2.5.9-3.5 2"/></symbol>
+  <symbol id="escova" viewBox="0 0 24 24"><rect x="14" y="8" width="7.5" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M14 9.5H7.5c-2.2 0-4 1-4 2.5s1.8 2.5 4 2.5H14"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M15.5 8V5.5M18.2 8V5.5M20.8 8V5.5"/></symbol>
+</svg>
+
+<div class="progress" id="progress"></div>
+<canvas id="brilho"></canvas>
+
+<!-- ===== ABERTURA ===== -->
+<div class="intro" id="intro">
+  <div class="intro-bg" id="introBg"></div>
+  <div class="intro-frame"></div>
+  <div class="intro-inner">
+    <svg class="intro-icon"><use href="#dente"/></svg>
+    <div class="eyebrow" id="introEyebrow">Uma caixinha de memórias para</div>
+    <h1 class="serif" id="introNome">Dr. Formando</h1>
+    <div class="intro-sub" id="introCurso">Cirurgião-Dentista</div>
+    <button class="open-btn" id="openBtn">Abrir memórias</button>
+    <div class="intro-from" id="introFrom"></div>
+    <div class="selo"><svg><use href="#esculapio"/></svg><span>Odontologia</span></div>
+  </div>
+</div>
+
+<main>
+<!-- ===== CAPA ===== -->
+<section class="cover" id="inicio">
+  <div class="cover-par" id="coverPar"><div class="cover-bg" id="coverBg"></div></div>
+  <div class="cover-content">
+    <div class="eyebrow rise" style="--d:.2s" id="coverFrase"></div>
+    <h2 class="serif rise" style="--d:.5s" id="coverNome"></h2>
+    <div class="cover-badge rise" style="--d:.9s"><svg><use href="#capelo"/></svg><span id="coverCurso"></span></div>
+    <p class="rise" style="--d:1.2s" id="coverInfo"></p>
+  </div>
+  <div class="scroll-cue"><span id="cueText"></span><i></i></div>
+</section>
+
+<!-- ===== NÚMEROS ===== -->
+<section class="section numbers" id="numeros">
+  <div class="num-grid" id="numGrid"></div>
+</section>
+
+<!-- ===== LINHA DO TEMPO ===== -->
+<section class="section timeline" id="jornada">
+  <div class="section-head reveal">
+    <div class="eyebrow">Capítulos</div>
+    <h2 class="serif" id="tempoTitulo"></h2>
+    <div class="orn"><svg><use href="#dente"/></svg></div>
+    <p id="tempoSub"></p>
+  </div>
+  <ol class="tl" id="tl"></ol>
+</section>
+
+<!-- ===== FOTOS ===== -->
+<section class="section gallery" id="galeria">
+  <div class="section-head reveal">
+    <div class="eyebrow">Galeria</div>
+    <h2 class="serif" id="fotosTitulo"></h2>
+    <div class="orn"><svg><use href="#dente"/></svg></div>
+    <p id="fotosSub"></p>
+  </div>
+  <div class="filters reveal" id="filters"></div>
+  <div class="photo-grid" id="photoGrid"></div>
+  <p class="gallery-note" id="galNote"></p>
+</section>
+
+<!-- ===== VÍDEOS ===== -->
+<section class="section videos" id="filmes">
+  <div class="section-head reveal">
+    <div class="eyebrow">Vídeos</div>
+    <h2 class="serif" id="videosTitulo"></h2>
+    <div class="orn"><svg><use href="#dente"/></svg></div>
+  </div>
+  <div class="video-grid" id="videoGrid"></div>
+</section>
+
+<!-- ===== RECADOS ===== -->
+<section class="section notes" id="recados">
+  <div class="section-head reveal">
+    <div class="eyebrow">Com amor</div>
+    <h2 class="serif" id="recadosTitulo"></h2>
+    <div class="orn"><svg><use href="#dente"/></svg></div>
+  </div>
+  <div class="note-grid" id="noteGrid"></div>
+</section>
+
+<!-- ===== CARTA ===== -->
+<section class="section letter">
+  <div class="letter-inner reveal">
+    <svg class="letter-icon"><use href="#capelo"/></svg>
+    <h2 class="serif" id="cartaTitulo"></h2>
+    <div class="orn"><svg><use href="#dente"/></svg></div>
+    <div id="cartaTexto"></div>
+    <div class="signature" id="assinatura"></div>
+    <div class="carta-data" id="cartaData"></div><div class="selo"><svg><use href="#esculapio"/></svg><span>Odontologia</span></div>
+    <div class="actions">
+      <button class="action primary" id="confeteBtn">🎓&nbsp; Jogar o capelo</button>
+      <button class="action" id="shareBtn">♡&nbsp; Compartilhar</button>
+      <button class="action" id="replayBtn">↶&nbsp; Ver de novo</button>
+    </div>
+  </div>
+</section>
+</main>
+<footer id="footer"></footer>
+
+<button class="music hide" id="musicBtn" aria-label="Ligar ou desligar a música">
+  <span class="eq"><i></i><i></i><i></i><i></i></span><span id="musicLabel">Música</span>
+</button>
+<audio id="audio" loop preload="auto"></audio>
+
+<div class="lightbox" id="lightbox">
+  <button class="close" id="lbClose" aria-label="Fechar">×</button>
+  <button class="prev" id="lbPrev" aria-label="Anterior">‹</button>
+  <div id="lightboxContent"></div>
+  <button class="next" id="lbNext" aria-label="Próxima">›</button>
+</div>
+<div class="toast" id="toast">Link copiado!</div>
+
+<!-- Ordem importa: 1) suas configurações  2) lista de arquivos (gerada)  3) o código da página -->
+<script src="config.js"></script>
+<script src="assets/js/galeria.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

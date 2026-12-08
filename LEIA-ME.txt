@@ -1,0 +1,33 @@
+MEMÓRIAS DA FORMATURA — ODONTOLOGIA
+====================================
+
+Uma página de lembranças para presentear seu irmão na formatura.
+Abra o index.html (dois cliques) para ver como está.
+
+PASSO A PASSO
+1) TEXTOS: abra o config.js com o Bloco de Notas.
+   Troque tudo que está [ENTRE COLCHETES]: nome dele, faculdade, data,
+   a linha do tempo, os recados da família e a sua carta. Salve.
+
+2) FOTOS: coloque as fotos nas pastas:
+     assets\fotos\1-faculdade
+     assets\fotos\2-clinica
+     assets\fotos\3-familia
+     assets\fotos\4-formatura
+   (pode criar outras pastas; cada pasta vira um botão de filtro.
+    Nome de pasta sem acento e sem espaço.)
+
+3) CAPA (opcional): uma foto em assets\capa. Sem ela, usa a primeira foto.
+4) VÍDEOS (opcional): em assets\video. Uma foto com o mesmo nome do vídeo vira a capa dele.
+5) MÚSICA (opcional): um arquivo .mp3 em assets\musica.
+
+6) Dê dois cliques em atualizar-galeria.bat (precisa do Python instalado).
+   Depois atualize a página no navegador (F5).
+
+FOTO NA LINHA DO TEMPO
+No config.js, em linhaDoTempo, preencha foto: "1-faculdade/nome-da-foto.jpg"
+
+ENVIAR PARA ELE
+A pasta inteira é a página. Para mandar, você pode:
+ - compactar a pasta (zip) e enviar; ele abre o index.html; ou
+ - publicar no GitHub Pages / Netlify (assim vira um link). Peça ajuda ao Claude.
