@@ -60,9 +60,14 @@ window.CONFIG = {
      Peça um recadinho para pais, avós, amigos... Cada bloco é um cartão.
      "relacao" é a etiqueta do cartão: Família, Amigos, Turma... */
   recados: [
-    { de: "[Nome — ex.: Mãe]",  texto: "[Recado de quem mandou.]", relacao: "Família" },
-    { de: "[Nome — ex.: Pai]",  texto: "[Recado de quem mandou.]", relacao: "Família" },
-    { de: "[Nome — ex.: Vó]",   texto: "[Recado de quem mandou.]", relacao: "Família" }
+    { de: "[Nome – ex.: Mãe]", texto: "[Recado de quem mandou.]", relacao: "Família" },
+    { de: "[Nome – ex.: Pai]", texto: "[Recado de quem mandou.]", relacao: "Família" },
+    { de: "[Nome – ex.: Vó]", texto: "[Recado de quem mandou.]", relacao: "Família" },
+    {
+      de: "Beatriz",
+      texto: "PARABENSSSSSSSSSSSSSSSSSSSSSSSS DIEGO\nApesar de não conversarmos muito, nas oportunidades em que tive, vejo que é uma pessoa incrível, e tenho certeza que vai ser um profissional melhor ainda!!\nMomentos difíceis vão surgir, com desafios, mas são justamente eles que tornam a caminhada ainda melhor e nos fazem crescer! Siga com a certeza que está dando seu melhor, que tenho certeza que muitas portas vão se abrir!\nSe precisar de ajuda, procura o Mateus, que tenho certeza que ele vai te ajudar kkkkkkkkkkkkkk\nBeijosssss",
+      relacao: "Amigos"
+    }
   ],
 
   /* ----- Carta final (cada linha entre aspas é um parágrafo) ----- */
