@@ -61,7 +61,16 @@ window.CONFIG = {
      "relacao" é a etiqueta do cartão: Família, Amigos, Turma... */
   recados: [
     { de: "[Nome – ex.: Mãe]", texto: "[Recado de quem mandou.]", relacao: "Família" },
-    { de: "[Nome – ex.: Pai]", texto: "[Recado de quem mandou.]", relacao: "Família" },
+
+    {
+        de: "Pai",
+        texto: `Diêgo, meu filho
+Deus me abençoe com filhos maravilhosos. Tenho muito orgulho de você, para muitos, a vitória dos outros sempre parece fácil.  Mas vimos o quanto você lutou, trabalhou se esforçou para conseguir chegar onde está agora. Quantas noites não dormidas, quanta energia destinada a um sonho que agora se torna realidade.
+Que você continue crescendo, sem perder a humildade, alegria e principalmente a humanidade, seja bom com quem precisa. 
+Te amo, conte sempre com seu velho.`,
+        relacao: "Família"
+      },
+
     { de: "[Nome – ex.: Vó]", texto: "[Recado de quem mandou.]", relacao: "Família" },
   
     {
@@ -83,6 +92,21 @@ window.CONFIG = {
         de: "Maria Eduarda",
         texto: `Diego, parabéns por essa conquista tão especial! 🎓🦷 Hoje é dia de celebrar todo o esforço, dedicação e a determinação que te trouxeram até aqui. Que essa seja apenas a primeira de muitas realizações na sua vida profissional. Que Deus abençoe seus caminhos, ilumine suas escolhas e que nunca faltem oportunidades para você crescer e alcançar seus sonhos. Que sua trajetória na odontologia seja de muito sucesso e que você tenha muito orgulho de tudo que ainda vai conquistar. Você merece! Parabéns, doutor! ❤️👏`,
         relacao: "Cunhada"
+      },
+
+    {
+        de: "Dayane",
+        texto: `Diêgo,
+Que felicidade ver você realizando esse sonho! Tenho um carinho imenso  por você e fico muito feliz de poder celebrar essa conquista ao seu lado... Que Deus continue te proporcionando tantas coisas lindas quanto você merece e que esse seja apenas o começo de uma história cheia de realizações! Estarei sempre na torcida por você!
+Te amo! Parabéns, doutor! ❤️🎓`,
+        relacao: "Prima"
+      },
+
+    {
+        de: "Fabio Alex",
+        texto: `Parabéns por mais essa conquista em sua vida Diego, torço muito por vc. 
+Que vc seja muito feliz exercendo a odontologia e que vc consiga trazer de volta o sorriso para a vida de cada um de seus futuros pacientes, que Deus te abençoe sempre.`,
+        relacao: "Primo"
       },
 
           {
