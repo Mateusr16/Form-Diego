@@ -62,7 +62,14 @@ def main():
             item["capa"] = c
         videos.append(item)
 
-    musica = listar(os.path.join(ASSETS, "musica"), AUD)
+    pasta_mus = os.path.join(ASSETS, "musica")
+    # áudio do WhatsApp costuma vir como .mpeg (é um MP3): renomeia para o navegador tocar
+    for f in listar(pasta_mus, {".mpeg"}):
+        novo = os.path.splitext(f)[0] + ".mp3"
+        if not os.path.exists(os.path.join(pasta_mus, novo)):
+            os.rename(os.path.join(pasta_mus, f), os.path.join(pasta_mus, novo))
+
+    musica = listar(pasta_mus, AUD)
     capa = listar(os.path.join(ASSETS, "capa"), IMG)
     if len(musica) > 1:
         avisos.append(f"Há {len(musica)} músicas; será usada '{musica[0]}'.")

@@ -141,8 +141,10 @@ $("noteGrid").innerHTML = recados.map((r, i) =>
 /* ---------- capa ---------- */
 const capa = G.capa ? caminho(PASTA.capa, G.capa) : (fotos[0] ? fotos[0].src : null);
 if (capa) {
-  $("coverBg").style.setProperty("--capa", `url("${capa}")`);
-  $("introBg").style.setProperty("--img", `url("${capa}")`);
+  // endereço completo: url() relativa dentro de variável CSS seria procurada em assets/css/
+  const url = `url("${new URL(capa, document.baseURI).href}")`;
+  $("coverBg").style.setProperty("--capa", url);
+  $("introBg").style.setProperty("--img", url);
 }
 
 /* ---------- efeitos de rolagem ---------- */

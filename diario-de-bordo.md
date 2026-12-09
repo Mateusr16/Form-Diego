@@ -1,5 +1,11 @@
 # Diário de bordo — Memórias da Formatura (Odontologia)
 
+## 08/12/2026 — Capa, música e fotos no celular
+- Capa não aparecia: a url relativa na variável CSS era procurada em assets/css/. app.js agora usa o endereço completo.
+- Música não tocava: o áudio do WhatsApp veio como .mpeg. Renomeado para .mp3; o gerar_galeria.py passa a renomear sozinho.
+- Celular: galeria em 2 colunas; em pé, a capa mostra a foto inteira com o texto abaixo. No computador, a capa alinha pelo topo.
+- Testado em 390x844 e 1366x768 (Chromium): capa carrega, música toca, sem erros. Falta testar no celular real e publicar.
+
 ## 08/12/2026 — Números e capítulos
 - config.js: "cafés para aguentar as provas" virou "Horas sem dormir"; "1 irmão muito orgulhoso" virou "2 irmãos muito orgulhosos".
 - Linha do tempo: "O primeiro jaleco" e "O primeiro paciente" (o Mateus não sabe esses detalhes) viraram "A dedicação" e "Cuidar de gente", com textos gerais, sem fatos inventados.

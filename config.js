@@ -15,7 +15,7 @@ window.CONFIG = {
   tratamento: "Dr.",                    // "Dr." aparece antes do nome na abertura
   curso: "Cirurgião-Dentista",
   turma: "Turma de Odontologia 2026",
-  faculdade: "[Nome da faculdade]",
+  faculdade: "UNA - Divinópolis",
   data: "10 de dezembro de 2026",    // data da colação/formatura
   deQuem: "Mateus",                     // quem está enviando
 
@@ -74,9 +74,24 @@ window.CONFIG = {
       },
 
     {
+        de: "Nelton",
+        texto: `Parabéns  Diego  que Deus abençoe  sua  formatura que Deus ilumine muito a você  na sua nova jornada 👏🏻👏🏻👏🏻👏🏻👏🏻❤️`,
+        relacao: "Tio"
+      },
+
+    {
         de: "Maria Eduarda",
         texto: `Diego, parabéns por essa conquista tão especial! 🎓🦷 Hoje é dia de celebrar todo o esforço, dedicação e a determinação que te trouxeram até aqui. Que essa seja apenas a primeira de muitas realizações na sua vida profissional. Que Deus abençoe seus caminhos, ilumine suas escolhas e que nunca faltem oportunidades para você crescer e alcançar seus sonhos. Que sua trajetória na odontologia seja de muito sucesso e que você tenha muito orgulho de tudo que ainda vai conquistar. Você merece! Parabéns, doutor! ❤️👏`,
         relacao: "Cunhada"
+      },
+
+          {
+        de: "Thalissa",
+        texto: `Hoje é dia de celebrar uma conquista muito especial! 🎓❤️
+Aaaai migo, que orgulho ver você chegando até aqui! Sei que por trás desse diploma existem muitos desafios, renúncias, noites de dedicação e momentos em que foi preciso encontrar forças para continuar. Mas você venceu!
+Que essa formatura seja apenas o começo de uma trajetória linda, repleta de oportunidades, realizações e muito sucesso. Que Deus ilumine seus passos e abençoe cada nova etapa dessa caminhada.
+Você merece cada conquista! Parabéns, gato! Que venham muitos motivos para comemorar! ❤️🥳`,
+        relacao: "Amiga"
       },
 
     {
