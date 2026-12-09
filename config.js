@@ -35,11 +35,11 @@ window.CONFIG = {
      "icone" é o desenho ao lado de cada capítulo. Opções: "dente", "espelho",
      "sonda", "escova", "capelo". Se faltar ou for outro nome, usa "dente". */
   linhaDoTempo: [
-    { quando: "2021", titulo: "O começo",            texto: "O início de uma jornada que mudou sua vida, algo surpreendente para quem sempre falava de culinaria.", foto: "", icone: "dente" },
-    { quando: "2022", titulo: "A dedicação",    texto: "Cada aula, cada prova e cada trabalho entregue foram tijolinhos dessa conquista. Nada disso veio fácil, e foi justamente por isso que valeu tanto.", foto: "", icone: "espelho" },
-    { quando: "2023", titulo: "Cuidar de gente", texto: "Mais do que técnica, você aprendeu a cuidar de pessoas: ouvir, acalmar e devolver a alguém a vontade de sorrir.", foto: "", icone: "sonda" },
-    { quando: "2024", titulo: "As noites de estudo", texto: "As madrugadas estudadas para as provas difíceis, os trabalhos impossíveis, os amigos inesquecíveis.", foto: "", icone: "escova" },
-    { quando: "2026",  titulo: "Formado!",            texto: "Agora o dia mais importante: sua formatura. Agora é oficial: doutor!", foto: "", icone: "capelo" }
+    { quando: "2022", titulo: "O começo",            texto: "O início de uma jornada que mudou sua vida, algo surpreendente para quem sempre falava de culinaria.", foto: "", icone: "dente" },
+    { quando: "2023", titulo: "A dedicação",         texto: "Cada aula, cada prova e cada trabalho entregue foram tijolinhos dessa conquista. Nada disso veio fácil, e foi justamente por isso que valeu tanto.", foto: "", icone: "espelho" },
+    { quando: "2024", titulo: "Cuidar de gente",     texto: "Mais do que técnica, você aprendeu a cuidar de pessoas: ouvir, acalmar e devolver a alguém a vontade de sorrir.", foto: "", icone: "sonda" },
+    { quando: "2025", titulo: "As noites de estudo", texto: "As madrugadas estudadas para as provas difíceis, os trabalhos impossíveis, os amigos inesquecíveis.", foto: "", icone: "escova" },
+    { quando: "2026", titulo: "Formado!",            texto: "Agora o dia mais importante: sua formatura. Agora é oficial: doutor!", foto: "", icone: "capelo" }
   ],
 
   /* ----- Nomes dos botões de filtro das fotos -----
@@ -69,7 +69,7 @@ Deus me abençoe com filhos maravilhosos. Tenho muito orgulho de você, para mui
 Que você continue crescendo, sem perder a humildade, alegria e principalmente a humanidade, seja bom com quem precisa. 
 Te amo, conte sempre com seu velho.`,
         relacao: "Família"
-      },
+    },
 
     { de: "[Nome – ex.: Vó]", texto: "[Recado de quem mandou.]", relacao: "Família" },
   
@@ -80,19 +80,19 @@ Te amo, conte sempre com seu velho.`,
     Você conseguiu! Que orgulho ver você realizando esse sonho! Tenho certeza de que será um excelente dentista e que essa é apenas uma das muitas conquistas que ainda virão. Que Deus abençoe seus passos e que você continue realizando muitos outros sonhos. Saiba que estarei sempre aqui, torcendo por você e vibrando com cada vitória sua! ❤️🎓
     Um beijo carinhoso da sua madrinha!`,
         relacao: "Dinha"
-      },
+    },
 
     {
         de: "Nelton",
         texto: `Parabéns  Diego  que Deus abençoe  sua  formatura que Deus ilumine muito a você  na sua nova jornada 👏🏻👏🏻👏🏻👏🏻👏🏻❤️`,
         relacao: "Tio"
-      },
+    },
 
     {
         de: "Maria Eduarda",
         texto: `Diego, parabéns por essa conquista tão especial! 🎓🦷 Hoje é dia de celebrar todo o esforço, dedicação e a determinação que te trouxeram até aqui. Que essa seja apenas a primeira de muitas realizações na sua vida profissional. Que Deus abençoe seus caminhos, ilumine suas escolhas e que nunca faltem oportunidades para você crescer e alcançar seus sonhos. Que sua trajetória na odontologia seja de muito sucesso e que você tenha muito orgulho de tudo que ainda vai conquistar. Você merece! Parabéns, doutor! ❤️👏`,
         relacao: "Cunhada"
-      },
+    },
 
     {
         de: "Dayane",
@@ -100,23 +100,23 @@ Te amo, conte sempre com seu velho.`,
 Que felicidade ver você realizando esse sonho! Tenho um carinho imenso  por você e fico muito feliz de poder celebrar essa conquista ao seu lado... Que Deus continue te proporcionando tantas coisas lindas quanto você merece e que esse seja apenas o começo de uma história cheia de realizações! Estarei sempre na torcida por você!
 Te amo! Parabéns, doutor! ❤️🎓`,
         relacao: "Prima"
-      },
+    },
 
     {
         de: "Fabio Alex",
         texto: `Parabéns por mais essa conquista em sua vida Diego, torço muito por vc. 
 Que vc seja muito feliz exercendo a odontologia e que vc consiga trazer de volta o sorriso para a vida de cada um de seus futuros pacientes, que Deus te abençoe sempre.`,
         relacao: "Primo"
-      },
+    },
 
-          {
+    {
         de: "Thalissa",
         texto: `Hoje é dia de celebrar uma conquista muito especial! 🎓❤️
 Aaaai migo, que orgulho ver você chegando até aqui! Sei que por trás desse diploma existem muitos desafios, renúncias, noites de dedicação e momentos em que foi preciso encontrar forças para continuar. Mas você venceu!
 Que essa formatura seja apenas o começo de uma trajetória linda, repleta de oportunidades, realizações e muito sucesso. Que Deus ilumine seus passos e abençoe cada nova etapa dessa caminhada.
 Você merece cada conquista! Parabéns, gato! Que venham muitos motivos para comemorar! ❤️🥳`,
         relacao: "Amiga"
-      },
+    },
 
     {
       de: "Beatriz",
@@ -152,5 +152,5 @@ Você merece cada conquista! Parabéns, gato! Que venham muitos motivos para com
 
   /* ----- Música -----
      Coloque um arquivo de música em assets/musica e rode atualizar-galeria.bat. */
-  volumeMusica: 0.5
+  volumeMusica: 0.3
 };
