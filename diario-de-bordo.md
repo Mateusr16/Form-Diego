@@ -1,5 +1,25 @@
 # Diário de bordo — Memórias da Formatura (Odontologia)
 
+## 09/12/2026 — Corredor: luzes, sombras e capítulos pendurados
+- Luzes cortadas: o facho ficava no plano inclinado do quadro e atravessava parede e teto. Agora luz e sombra são pintadas na própria parede (`.clarao`) e somem antes da borda. Quadros largos se afastam mais da parede para a ponta não entrar nela.
+- Sombras em faixas no fim do túnel: cada pedaço de chão/parede tinha uma transparência diferente. Agora os pedaços são sólidos e o escurecimento vem de uma névoa contínua que anda com a câmera (`.pelicula`).
+- Capítulos (O começo, A dedicação...) saíram das paredes e ficam pendurados no teto, em ordem, no meio dos recados. Clique abre o texto.
+- Conferido no Chrome em 1280x800, 646x700 e 375x812, sem erros. Fluidez não medida (o ambiente de teste limita a ~3 quadros por segundo).
+
+## 09/12/2026 — Site virou um corredor 3D
+**O que mudou**
+- A página agora é um corredor 3D (só CSS 3D, sem bibliotecas; funciona até abrindo o index.html direto). Rolar a página faz a câmera andar pelo corredor.
+- Entrada: nome, curso, turma e os números flutuando na boca do corredor.
+- Paredes: todas as fotos da galeria em quadros dourados com luminária, alternando esquerda/direita, levemente virados para quem anda. Os capítulos da linha do tempo viraram placas entre os quadros. Clique num quadro abre a foto grande.
+- Teto: os recados ficam pendurados por dois fios, balançando. Clique abre o recado inteiro. Recados ainda com "[...]" não são pendurados.
+- Fundo: a foto da capa num quadro grande com "Parabéns, Dr. Diêgo!". Depois, a carta sobe por cima do corredor (com os botões).
+- Mexer o mouse vira um pouco o olhar; celular tem ajustes próprios.
+- Arquivos: index.html, assets/js/app.js (reescrito), assets/css/style.css. config.js e galeria.js continuam iguais (mesma forma de editar).
+
+**Como verificar:** `py -m http.server 8765` na pasta e abrir http://127.0.0.1:8765 (ou .claude/launch.json "memorias"). Conferido em 09/12/2026 no Chromium em 1024x768 e 375x812: entrada, quadros, placas, recados pendurados, abrir recado, parede do fundo e carta, sem erros no console.
+
+**Pendências:** testar no celular real (desempenho do 3D) e no Safari/iPhone.
+
 ## 08/12/2026 — Capa, música e fotos no celular
 - Capa não aparecia: a url relativa na variável CSS era procurada em assets/css/. app.js agora usa o endereço completo.
 - Música não tocava: o áudio do WhatsApp veio como .mpeg. Renomeado para .mp3; o gerar_galeria.py passa a renomear sozinho.

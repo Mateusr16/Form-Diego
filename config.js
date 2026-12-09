@@ -60,7 +60,16 @@ window.CONFIG = {
      Peça um recadinho para pais, avós, amigos... Cada bloco é um cartão.
      "relacao" é a etiqueta do cartão: Família, Amigos, Turma... */
   recados: [
-    { de: "[Nome – ex.: Mãe]", texto: "[Recado de quem mandou.]", relacao: "Família" },
+    {
+        de: "Mãe",
+        texto: `Diego,
+
+Louvo e agradeço a Deus pelo seu empenho, dedicação e perseverança. Tenho muito orgulho de você e de tudo que conquistou!
+
+Cada renúncia, cada esforço e cada noite sem dormir valeram a pena. Que o Espírito Santo continue iluminando seus passos, guiando suas escolhas e protegendo você neste novo capítulo da sua vida. 
+Você merece muito! ❤️🙏`,
+        relacao: "Família"
+    },
 
     {
         de: "Pai",
@@ -71,7 +80,11 @@ Te amo, conte sempre com seu velho.`,
         relacao: "Família"
     },
 
-    { de: "[Nome – ex.: Vó]", texto: "[Recado de quem mandou.]", relacao: "Família" },
+    {
+        de: "João Pedro",
+        texto: `Parabéns pela sua formatura, pode ter dura do 5 anos, mas eu e você sabe o quanto valeu a pena não ter dormido, não ter se divertindo só para estudar e se dedicar para vira um ótimo profissional`,
+        relacao: "Família"
+    },
   
     {
         de: "Maria Vitória",
@@ -83,15 +96,63 @@ Te amo, conte sempre com seu velho.`,
     },
 
     {
+        de: "Edna",
+        texto: `Diego, meu querido afilhado! ❤️
+
+Parabéns pela tão sonhada formatura em Odontologia! Que orgulho ver você conquistando essa vitória! Que Deus ilumine seus caminhos e abençoe essa nova etapa, trazendo muito sucesso e realizações. Você merece tudo de melhor!
+
+Com muito carinho e orgulho, da sua madrinha e padrinho! ❤️`,
+        relacao: "Dinha"
+    },        
+
+    {
+        de: "Laura",
+        texto: `Ô meu amor, que orgulho absurdo de ver a sua trajetória tomando forma! Essa nova fase na odontologia tá vindo com tudo e combina demais com o cara incrível e admirável que você é. Eu te amo muito e vou estar sempre aqui aplaudindo de pé (e fazendo piada ruim no meio, claro). Parabéns por mais esse passo! 🥰💙`,
+        relacao: "Amiga"
+    },
+
+    {
+        de: "Laura",
+        texto: `Diego, acompanhar o seu empenho, a sua disciplina e a seriedade com que você encara esta nova fase da odontologia me enche de profunda admiração. Você é um homem verdadeiramente incrível, dotado de qualidades raras,sensibilidade e um senso de compromisso que marcam quem está por perto. Tenho absoluta convicção de que, com a sua dedicação constante e o cuidado que você coloca em cada detalhe, você se tornará um profissional exemplar, daqueles que transformam vidas e conquistam o respeito de todos. Quero que você tenha total certeza de que a sua caminhada, a sua postura diante dos desafios e a forma como você constrói o seu futuro me inspiram diariamente a evoluir, a ser uma pessoa melhor e a correr atrás dos meus próprios sonhos com muito mais coragem. Eu te amo profundamente e tenho imenso orgulho de caminhar ao seu lado.`,
+        relacao: "Amiga"
+    },        
+
+    {
         de: "Nelton",
         texto: `Parabéns  Diego  que Deus abençoe  sua  formatura que Deus ilumine muito a você  na sua nova jornada 👏🏻👏🏻👏🏻👏🏻👏🏻❤️`,
         relacao: "Tio"
     },
 
     {
+        de: "Angela",
+        texto: `Parabéns pela formatura, meu sobrinho! 
+        Ver você se tornar dentista enche o meu coração de orgulho. Que sua carreira seja brilhante, cheia de realizações e de muitos sorrisos transformados pelo seu talento. Você merece todo o sucesso do mundo!`,
+        relacao: "Tia"
+    },    
+
+    {
         de: "Maria Eduarda",
         texto: `Diego, parabéns por essa conquista tão especial! 🎓🦷 Hoje é dia de celebrar todo o esforço, dedicação e a determinação que te trouxeram até aqui. Que essa seja apenas a primeira de muitas realizações na sua vida profissional. Que Deus abençoe seus caminhos, ilumine suas escolhas e que nunca faltem oportunidades para você crescer e alcançar seus sonhos. Que sua trajetória na odontologia seja de muito sucesso e que você tenha muito orgulho de tudo que ainda vai conquistar. Você merece! Parabéns, doutor! ❤️👏`,
         relacao: "Cunhada"
+    },
+
+    {
+        de: "João Vitor",
+        texto: `Fala, Dieguito!
+Acompanhei sua caminhada e todo o seu esforço desde o início, e fico imensamente feliz por ver você conquistando esse momento tão especial. Tenho certeza de que esse é apenas o começo de um futuro brilhante, cheio de conquistas e realizações.
+
+Saiba que, sempre que precisar estarei aqui. Tenho muito orgulho de você! O primeiro Dr. da família! ❤️❤️`,
+        relacao: "Primo"
+    },    
+
+    {
+        de: "Daniel",
+        texto: `Primo, hoje é um dia muito especial e merece ser celebrado! Parabéns por essa conquista tão importante! Sei que por trás desse diploma existem anos de dedicação, esforço, renúncias e muitos desafios superados.
+
+Que essa seja apenas a primeira de muitas vitórias na sua trajetória profissional. Que Deus abençoe seus caminhos, ilumine suas escolhas e permita que você exerça essa profissão com muito amor, sabedoria e propósito.
+
+Tenho muito orgulho de ver você conquistando esse sonho. Que venha uma linda jornada na Odontologia! Você merece! Parabéns, Diego! 👏🦷🎓❤️`,
+        relacao: "Primo"
     },
 
     {
@@ -103,11 +164,28 @@ Te amo! Parabéns, doutor! ❤️🎓`,
     },
 
     {
+        de: "Vitor",
+        texto: `Parabéns Diego por mais essa etapa que está se concluindo na sua vida. Foram anos de dedicação, noites em claro e muita garra. Que esse diploma abra portas incríveis e que você seja muito realizado na Odontologia.`,
+        relacao: "Primo"
+    },    
+
+    {
         de: "Fabio Alex",
         texto: `Parabéns por mais essa conquista em sua vida Diego, torço muito por vc. 
 Que vc seja muito feliz exercendo a odontologia e que vc consiga trazer de volta o sorriso para a vida de cada um de seus futuros pacientes, que Deus te abençoe sempre.`,
         relacao: "Primo"
     },
+
+    {
+        de: "Sem. Alexandre José",
+        texto: `Caro, Diêgo (com acento).
+
+O tempo passou, crescemos, nos distanciamos, mas acredito que a amizade e as lembranças ainda permaneceram. Parece que foi ontem que estávamos na sala de aula com a Karen, a Tamara e a Gabriela. Hoje formo filosofia, e você também conclui o seu ensino superior.
+Fico feliz e torço pelo seu sucesso, pelo seu futuro. Deus o conserve e guarde em caminhos de alegria, saúde e paz! Se caso algum dia precisar, conte comigo naquilo que minhas limitações permitem.
+
+Atenciosamente, de seu antigo colega de sala, `,
+        relacao: "Amigo"
+    },    
 
     {
         de: "Thalissa",
