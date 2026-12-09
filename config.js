@@ -63,6 +63,22 @@ window.CONFIG = {
     { de: "[Nome – ex.: Mãe]", texto: "[Recado de quem mandou.]", relacao: "Família" },
     { de: "[Nome – ex.: Pai]", texto: "[Recado de quem mandou.]", relacao: "Família" },
     { de: "[Nome – ex.: Vó]", texto: "[Recado de quem mandou.]", relacao: "Família" },
+  
+    {
+        de: "Maria Vitória",
+        texto: `Diego,
+    Parabéns por essa conquista tão especial! Tenho certeza de que valeu a pena cada renúncia, cada noite sem dormir e cada esforço ao longo dessa caminhada.
+    Você conseguiu! Que orgulho ver você realizando esse sonho! Tenho certeza de que será um excelente dentista e que essa é apenas uma das muitas conquistas que ainda virão. Que Deus abençoe seus passos e que você continue realizando muitos outros sonhos. Saiba que estarei sempre aqui, torcendo por você e vibrando com cada vitória sua! ❤️🎓
+    Um beijo carinhoso da sua madrinha!`,
+        relacao: "Dinha"
+      },
+
+    {
+        de: "Maria Eduarda",
+        texto: `Diego, parabéns por essa conquista tão especial! 🎓🦷 Hoje é dia de celebrar todo o esforço, dedicação e a determinação que te trouxeram até aqui. Que essa seja apenas a primeira de muitas realizações na sua vida profissional. Que Deus abençoe seus caminhos, ilumine suas escolhas e que nunca faltem oportunidades para você crescer e alcançar seus sonhos. Que sua trajetória na odontologia seja de muito sucesso e que você tenha muito orgulho de tudo que ainda vai conquistar. Você merece! Parabéns, doutor! ❤️👏`,
+        relacao: "Cunhada"
+      },
+
     {
       de: "Beatriz",
       texto: "PARABENSSSSSSSSSSSSSSSSSSSSSSSS DIEGO\nApesar de não conversarmos muito, nas oportunidades em que tive, vejo que é uma pessoa incrível, e tenho certeza que vai ser um profissional melhor ainda!!\nMomentos difíceis vão surgir, com desafios, mas são justamente eles que tornam a caminhada ainda melhor e nos fazem crescer! Siga com a certeza que está dando seu melhor, que tenho certeza que muitas portas vão se abrir!\nSe precisar de ajuda, procura o Mateus, que tenho certeza que ele vai te ajudar kkkkkkkkkkkkkk\nBeijosssss",
