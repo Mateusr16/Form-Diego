@@ -2,7 +2,7 @@
    CÓDIGO DA PÁGINA — faz tudo funcionar. Você não edita aqui.
    Lê config.js (textos) + assets/js/galeria.js (lista de arquivos).
 
-   A página é um CORREDOR 3D (só CSS, sem bibliotecas): conforme você
+   A página é um CORREDOR 3D (um canvas só, sem bibliotecas): conforme você
    rola, a câmera anda pelo corredor. Fotos ficam em quadros nas paredes;
    os capítulos e os recados ficam pendurados no teto por fios.
    ===================================================================== */
@@ -62,192 +62,479 @@ capitulos.forEach((t, i) => notas.splice(Math.round(i * cadaCap) + i, 0, { tipo:
 const capa = G.capa ? caminho(PASTA.capa, G.capa) : (fotos[0] ? fotos[0].src : null);
 if (capa) $("introBg").style.setProperty("--img", `url("${new URL(capa, document.baseURI).href}")`);
 
-/* ---------- montagem do corredor ---------- */
+/* ---------- corredor: medidas ---------- */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // sempre começa na entrada
 scrollTo(0, 0);
-const stage = $("stage"), world = $("world"), trilho = $("trilho");
+const stage = $("stage"), tela = $("corredor"), cx = tela.getContext("2d", { alpha: false }), trilho = $("trilho"), entrada = $("entrada");
+const toque = matchMedia("(pointer:coarse)").matches;
 const VEL = 1.5;          // unidades do corredor andadas por pixel rolado
 const LONGE = 4600;       // a partir daqui some na névoa
-const SEG = 700;          // tamanho de cada pedaço de parede/chão/teto
+const SEG = 700;          // distância entre as luzes do teto e entre as emendas da parede
 const VAO = 760;          // espaço mínimo entre duas mensagens penduradas
-const GIRO = 68;          // ângulo dos quadros (90 = colado na parede)
+const GIRO = 68 * Math.PI / 180;   // ângulo dos quadros (90 = colado na parede)
+const ESCURO = "rgb(12,6,8)";
 // quanto a névoa cobre um ponto à distância r da câmera (0 = nada, 1 = tudo)
 const nevoa = r => { const t = clamp((-r - 900) / (LONGE - 1200), 0, 1); return t * t * (3 - 2 * t); };
-let P, W, H, camMax = 0, objs = [], pelicula;
 
-const el = (cls, html) => { const d = document.createElement("div"); d.className = cls; if (html != null) d.innerHTML = html; return d; };
-function por(node, x, y, z, rot, tipo, ancora, len) {
-  node.style.transform = `translate3d(${x}px,${y}px,${z}px) ${rot || ""} ${ancora || "translate(-50%,-50%)"}`;
-  world.appendChild(node);
-  objs.push({ node, z, tipo: tipo || "obj", len: len || 0, vis: true, op: 1, luz: 1 });
+let vw = 0, vh = 0, D = 1, limiteD = 2, P, W, H, FH, S, CW, FIO, Z0, zFim, camMax = 0, margem = 0;
+let cenario = null, objs = [], cur = 0, ox = 0, oy = 0, cxd = 0, cyd = 0, aberto = false;
+
+const novaTela = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+// versões menores da mesma figura: de longe usa a pequena (mais leve e sem chiado)
+const niveis = c => {
+  const l = [c];
+  for (let i = 0; i < 2; i++) { const a = l[i], b = novaTela(a.width / 2, a.height / 2); b.getContext("2d").drawImage(a, 0, 0, b.width, b.height); l.push(b); }
+  return l;
+};
+// sombra macia feita de retângulos empilhados (shadowBlur trava celular lento)
+const sombra = (g, x, y, w, h, raio, a) => { g.fillStyle = `rgba(0,0,0,${a / 8})`; for (let i = 0; i < 8; i++) { const e = raio * (1 - i / 4); g.fillRect(x - e, y - e, w + e * 2, h + e * 2); } };
+const nivel = (l, escala) => escala > .62 ? l[0] : escala > .3 ? l[1] : l[2];
+
+/* ---------- cenário parado: paredes, chão e teto com a névoa, pintado uma vez só ---------- */
+function rampa(paradas) {
+  const c = novaTela(1024, 1), g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 1024, 0);
+  paradas.forEach(([p, cor]) => gr.addColorStop(p, cor)); g.fillStyle = gr; g.fillRect(0, 0, 1024, 1);
+  return g.getImageData(0, 0, 1024, 1).data;
+}
+function pintarCenario() {
+  const w = Math.round((vw + margem * 2) * D), h = Math.round((vh + margem * 2) * D);
+  cenario = novaTela(w, h);
+  const g = cenario.getContext("2d"), im = g.createImageData(w, h), px = im.data;
+  const par = rampa([[0, "#2a0f18"], [.1, "#4a1a2a"], [.6, "#3d1522"], [.603, "#7b5644"], [.61, "#7b5644"], [.613, "#22090f"], [1, "#1a070c"]]);
+  const chao = rampa([[0, "#27160f"], [.3, "#27160f"], [.302, "#927a50"], [.308, "#927a50"], [.31, "#6a1a33"], [.5, "#7a1f3d"], [.69, "#6a1a33"], [.692, "#927a50"], [.698, "#927a50"], [.7, "#27160f"], [1, "#27160f"]]);
+  const teto = rampa([[0, "#0c0507"], [.2, "#1d0b11"], [.8, "#1d0b11"], [1, "#0c0507"]]);
+  for (let j = 0, k = 0; j < h; j++) {
+    const y = (j + .5 - h / 2) / D, sy = Math.abs(y) / (H / 2);
+    for (let i = 0; i < w; i++, k += 4) {
+      const x = (i + .5 - w / 2) / D, sx = Math.abs(x) / (W / 2), s = Math.max(sx, sy, .001);
+      const luz = 1 - nevoa(P - P / s);
+      let r = 12, v = 6, b = 8;
+      if (luz > 0) {
+        const parede = sx > sy, u = parede ? y / s / H + .5 : x / s / W + .5, t = parede ? par : y > 0 ? chao : teto;
+        let l = luz * (.55 + .45 * Math.min(1, Math.min(u, 1 - u) * 12));       // cantos mais escuros
+        if (!parede && y > 0 && (u < .3 || u > .7)) {                            // frestas das tábuas
+          const larg = 1 / (s * D), m = Math.abs((u * W) % 48 - 24);
+          l *= 1 - .45 * clamp((m - 23 + larg / 2) / larg, 0, 1) * Math.min(1, 2 / larg);
+        }
+        const q = clamp(u * 1024 | 0, 0, 1023) * 4;
+        r += (t[q] - 12) * l; v += (t[q + 1] - 6) * l; b += (t[q + 2] - 8) * l;
+      }
+      const vx = x / vw * 2, vy = y / vh * 2, borda = 1 - .5 * clamp((Math.sqrt((vx * vx + vy * vy) / 2) - .6) / .5, 0, 1);
+      const grao = Math.random() - .5;                  // evita faixas nos degradês escuros
+      px[k] = r * borda + grao; px[k + 1] = v * borda + grao; px[k + 2] = b * borda + grao; px[k + 3] = 255;
+    }
+  }
+  g.putImageData(im, 0, 0);
 }
 
-function quadroHTML(m) {
-  if (m.tipo === "vazio") return `<div class="vazio">Espaço para<br>uma foto</div>`;
-  if (m.tipo === "video") return (m.capa ? `<img src="${m.capa}" alt="">` : `<video muted playsinline preload="metadata" src="${m.src}#t=0.8"></video>`) + `<span class="play"><span>▶</span></span>`;
-  return `<img src="${m.src}" alt="Foto" decoding="async">`;
+/* ---------- figuras: quadros ---------- */
+const ouro = (g, x, y, w, h) => {
+  const gr = g.createLinearGradient(x, y, x + w, y + h);
+  [[0, "#f3dc9e"], [.35, "#a97f3a"], [.55, "#e9cf8f"], [1, "#7d5a24"]].forEach(([p, c]) => gr.addColorStop(p, c));
+  g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.strokeStyle = "#5a3f16"; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, w - 2, h - 2);
+};
+// desenha moldura + passe-partout + foto (cortando só o que passar de 3:2)
+function moldura(g, x, y, fw, fh, img, iw, ih) {
+  ouro(g, x, y, fw + 52, fh + 52);
+  g.fillStyle = "#f6efe6"; g.fillRect(x + 12, y + 12, fw + 28, fh + 28);
+  g.fillStyle = "#0002"; g.fillRect(x + 12, y + 12, fw + 28, 3);
+  g.fillStyle = "#2b141c"; g.fillRect(x + 26, y + 26, fw, fh);
+  if (!img) return;
+  const e = Math.max(fw / iw, fh / ih), cw = fw / e, ch = fh / e;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, (iw - cw) / 2, (ih - ch) / 2, cw, ch, x + 26, y + 26, fw, fh);
 }
+function fazerQuadro(o, img, iw, ih) {
+  const fw = img ? Math.min(FH * iw / ih, FH * 1.5) : FH * .75, q = clamp(D * .8, 1.2, 1.7), leg = o.it.leg;
+  o.w = fw + 52; o.h = FH + 52 + 21 + (leg ? 40 : 0);
+  const hq = o.h; o.h += 4;                              // 2px transparentes em cima e embaixo suavizam a borda
+  const c = novaTela(o.w * q, o.h * q), g = c.getContext("2d"); g.scale(c.width / o.w, c.height / o.h); g.translate(0, 2);
+  const gr = g.createLinearGradient(0, 0, 0, 9); gr.addColorStop(0, "#fff0c4"); gr.addColorStop(1, "#a97f3a");
+  g.fillStyle = gr; g.fillRect(o.w * .29, 0, o.w * .42, 9);
+  moldura(g, 0, 21, fw, FH, img, iw, ih);
+  g.textAlign = "center"; g.textBaseline = "middle";
+  if (o.it.tipo === "video") {
+    const m = o.w / 2, y = 47 + FH / 2;
+    g.fillStyle = "#fffaf8dd"; g.beginPath(); g.arc(m, y, 29, 0, 7); g.fill();
+    g.fillStyle = "#1c1014"; g.beginPath(); g.moveTo(m - 8, y - 12); g.lineTo(m + 14, y); g.lineTo(m - 8, y + 12); g.fill();
+  }
+  if (o.it.tipo === "vazio") { g.fillStyle = "#b49aa2"; g.font = `300 14px ${DM}`; g.fillText("Espaço para uma foto", o.w / 2, 47 + FH / 2, fw - 10); }
+  if (leg) {
+    g.font = `400 13px ${DM}`; const tw = Math.min(o.w, g.measureText(leg).width + 24);
+    g.fillStyle = "#f6efe6"; g.fillRect((o.w - tw) / 2, hq - 28, tw, 28); g.fillStyle = "#1c1014"; g.fillText(leg, o.w / 2, hq - 13, tw - 12);
+  }
+  o.sp = niveis(c);
+  encostar(o);
+}
+function encostar(o) {
+  // quanto mais larga a foto, mais o quadro se afasta, para a ponta não entrar na parede
+  o.x = o.lado * (W / 2 - o.w / 2 * Math.cos(GIRO) - 12);
+
+  // luz e sombra deste quadro na parede
+  o.lw = Math.min(S * 1.5, H); o.lh = H * .86;
+  const l = novaTela(o.lw / 4, o.lh / 4), k = l.getContext("2d"); k.scale(l.width / o.lw, l.height / o.lh);
+  k.save(); k.translate(o.lw / 2, o.lh * .42); k.scale(o.lw / 2, o.lh * .42);
+  const rd = k.createRadialGradient(0, 0, 0, 0, 0, 1);
+  [[0, .25], [.3, .17], [.6, .07], [.82, .02], [1, 0]].forEach(([p, a]) => rd.addColorStop(p, `rgba(255,233,184,${a})`));
+  k.fillStyle = rd; k.fillRect(-1, -1, 2, 2); k.restore();
+  k.fillStyle = "rgba(0,0,0,.1)";
+  for (let e = 34; e > -10; e -= 5) k.fillRect((o.lw - o.w * .8) / 2 - e, (o.lh - o.h) / 2 + 30 - e, o.w * .8 + e * 2, o.h - 20 + e * 2);
+  o.luz = l;
+}
+
+/* abre uma foto já reduzida para a altura pedida. Fotos de celular têm 12 milhões de pontos:
+   o navegador decodifica e reduz em segundo plano, sem travar a rolagem.
+   (abrindo o index.html direto do computador o fetch não é permitido: usa o caminho comum) */
+const abrirComum = src => new Promise((ok, erro) => { const m = new Image(); m.onload = () => m.decode ? m.decode().then(() => ok(m), () => ok(m)) : ok(m); m.onerror = erro; m.src = src; });
+async function abrirFoto(src, altura) {
+  if (window.createImageBitmap && location.protocol.startsWith("http")) {
+    try { return await createImageBitmap(await (await fetch(src)).blob(), { resizeHeight: Math.round(altura), resizeQuality: "high" }); } catch (e) { /* navegador antigo */ }
+  }
+  return abrirComum(src);
+}
+const abrirVideo = src => new Promise((ok, erro) => { const m = document.createElement("video"); m.muted = true; m.playsInline = true; m.preload = "auto"; m.onloadeddata = () => ok(m); m.onerror = erro; m.src = src + "#t=0.8"; });
+const largDe = m => m.naturalWidth || m.videoWidth || m.width, altDe = m => m.naturalHeight || m.videoHeight || m.height;
+
+/* carregam duas por vez, as mais próximas primeiro; a original é descartada depois de virar quadro */
+let carregando = 0;
+function carregarFotos() {
+  while (carregando < 2) {
+    const prox = objs.filter(o => o.tipo === "quadro" && !o.pediu && o.it.tipo !== "vazio")
+      .sort((a, b) => Math.abs(a.z + cur + 600) - Math.abs(b.z + cur + 600))[0];
+    if (!prox) return;
+    prox.pediu = true; carregando++;
+    const it = prox.it;
+    (it.tipo === "video" && !it.capa ? abrirVideo(it.src) : abrirFoto(it.capa || it.src, FH * 1.7))
+      .then(m => { if (objs.includes(prox)) fazerQuadro(prox, m, largDe(m), altDe(m)); if (m.close) m.close(); })
+      .catch(() => {})                                   // foto com problema: fica a moldura vazia
+      .then(() => setTimeout(() => { carregando--; carregarFotos(); }, 60));
+  }
+}
+
+/* ---------- figuras: recados e capítulos pendurados ---------- */
+const DM = '"DM Sans",sans-serif', CG = '"Cormorant Garamond",serif';
+const espaco = (g, v) => { if ("letterSpacing" in g) g.letterSpacing = v; };
+function icone(g, id, x, y, tam, cor) {
+  const s = $(id); if (!s) return;
+  g.save(); g.translate(x - tam / 2, y - tam / 2); g.scale(tam / 24, tam / 24);
+  g.fillStyle = g.strokeStyle = cor; g.lineWidth = 1.5; g.lineCap = g.lineJoin = "round";
+  for (const f of s.children) {
+    const a = n => +f.getAttribute(n), p = new Path2D(f.getAttribute("d") || "");
+    if (f.tagName === "circle") p.arc(a("cx"), a("cy"), a("r"), 0, 7);
+    if (f.tagName === "rect") p.rect(a("x"), a("y"), a("width"), a("height"));
+    f.getAttribute("fill") === "none" ? g.stroke(p) : g.fill(p);
+  }
+  g.restore();
+}
+function quebrar(g, texto, larg, max) {
+  const linhas = [];
+  for (const par of String(texto).trim().split("\n")) {
+    let l = "";
+    for (let p of par.trim().split(/\s+/)) {
+      while (g.measureText(p).width > larg) {          // palavra maior que o cartão ("PARABENSSSS...")
+        let n = p.length; while (n > 1 && g.measureText(p.slice(0, n)).width > larg) n--;
+        if (l) linhas.push(l); l = ""; linhas.push(p.slice(0, n)); p = p.slice(n);
+      }
+      const t = l ? l + " " + p : p;
+      if (l && g.measureText(t).width > larg) { linhas.push(l); l = p; } else l = t;
+    }
+    linhas.push(l);
+  }
+  if (linhas.length > max) {
+    linhas.length = max; while (linhas.length > 1 && !linhas[linhas.length - 1]) linhas.pop();
+    linhas.push(linhas.pop().replace(/[\s.,!;:]*$/, "") + "…");
+  }
+  return linhas;
+}
+function fazerCartao(o) {
+  const nt = o.nt, cap = nt.tipo === "capitulo", M = 34, pad = CW < 330 ? 20 : 26, q = clamp(D, 1.25, 2);
+  const med = novaTela(1, 1).getContext("2d");
+  med.font = `300 15px ${DM}`;
+  const linhas = quebrar(med, cap ? nt.t.texto || "" : nt.r.texto, CW - pad * 2, 9), alt = cap ? 24 : 23;
+  const topo = cap ? 148 : 62, ch = topo + linhas.length * alt + (cap ? 22 : 72);
+  o.w = CW; o.h = ch; o.M = M;
+  const c = novaTela((CW + M * 2) * q, (FIO + ch + M * 2) * q), g = c.getContext("2d");
+  g.scale(q, q); g.translate(M, 0);                    // y = 0 é o teto
+  sombra(g, 4, FIO + 16, CW - 8, ch, 22, .8);
+  const papel = cap ? g.createLinearGradient(0, FIO, CW, FIO + ch) : g.createLinearGradient(0, FIO, 0, FIO + ch);
+  (cap ? [[0, "#4a1a2a"], [.6, "#2b141c"], [1, "#22090f"]] : [[0, "#fffaf8"], [1, "#f4ebe4"]]).forEach(([p, x]) => papel.addColorStop(p, x));
+  g.fillStyle = papel; g.fillRect(0, FIO, CW, ch);
+  let y = FIO + topo;
+  g.textBaseline = "middle";
+  if (cap) {
+    const t = nt.t, m = CW / 2;
+    g.strokeStyle = "#d8b878aa"; g.lineWidth = 1; g.strokeRect(.5, FIO + .5, CW - 1, ch - 1); g.strokeStyle = "#d8b87855"; g.strokeRect(7, FIO + 7, CW - 14, ch - 14);
+    g.fillStyle = "#7a1f3d55"; g.beginPath(); g.arc(m, FIO + 48, 28, 0, 7); g.fill();
+    g.fillStyle = "#2b141c"; g.beginPath(); g.arc(m, FIO + 48, 22, 0, 7); g.fill();
+    icone(g, ICONES.includes(t.icone) ? t.icone : "dente", m, FIO + 48, 21, "#d8b878");
+    g.textAlign = "center"; g.fillStyle = "#d8b878"; g.font = `400 13px ${DM}`; espaco(g, "3px"); g.fillText(t.quando || "", m, FIO + 90); espaco(g, "0px");
+    g.fillStyle = "#fffaf8"; g.font = `500 32px ${CG}`; g.fillText(t.titulo || "", m, FIO + 117, CW - 30);
+    g.fillStyle = "#f2dfe4"; g.font = `300 15px ${DM}`; linhas.forEach((l, i) => g.fillText(l, m, y + i * alt + 10));
+  } else {
+    const r = nt.r;
+    g.fillStyle = "#7a1f3d"; g.fillRect(0, FIO, CW, 5);
+    g.fillStyle = "#d9a5b3"; g.font = `400 70px ${CG}`; g.textBaseline = "alphabetic"; g.fillText("“", 14, FIO + 60); g.textBaseline = "middle";
+    if (r.relacao) {
+      g.font = `500 10px ${DM}`; espaco(g, "2px"); const tx = r.relacao.toUpperCase(), tw = g.measureText(tx).width + 20;
+      g.fillStyle = "#7a1f3d1c"; g.fillRect(pad + 34, FIO + 24, tw, 22); g.fillStyle = "#7a1f3d"; g.fillText(tx, pad + 45, FIO + 35.5); espaco(g, "0px");
+    }
+    g.fillStyle = "#1c1014"; g.font = `300 15px ${DM}`; linhas.forEach((l, i) => g.fillText(l, pad, y + i * alt + 10));
+    y += linhas.length * alt + 24;
+    g.fillStyle = "#6e1f37"; g.font = `600 22px ${CG}`; g.fillText("— " + (r.de || ""), pad, y, CW - pad * 2);
+    g.fillStyle = "#8d737b"; g.font = `400 11px ${DM}`; espaco(g, "1.5px"); g.fillText("TOQUE PARA LER", pad, y + 28); espaco(g, "0px");
+  }
+  for (const x of [CW * .14, CW * .86]) {              // fios, ganchos e prendedores
+    const f = g.createLinearGradient(0, 0, 0, FIO); f.addColorStop(0, "#8c672c"); f.addColorStop(.4, "#d8b878"); f.addColorStop(1, "#c9a55e");
+    g.fillStyle = f; g.fillRect(x - 1, 0, 2, FIO);
+    g.fillStyle = "#c9a55e"; g.beginPath(); g.arc(x, 0, 7, 0, Math.PI); g.fill();
+    g.fillStyle = "#a97f3a"; g.fillRect(x - 5, FIO - 6, 10, 13); g.fillStyle = "#e9cf8f"; g.fillRect(x - 5, FIO - 6, 10, 3);
+  }
+  o.sp = niveis(c);
+}
+
+/* ---------- figura: parede do fundo (foto da capa e o parabéns) ---------- */
+let fundo = null, imgCapa = null;
+function fazerFundo() {
+  const q = clamp(D * .75, 1, 1.5), c = novaTela(W * q, H * q), g = c.getContext("2d"); g.scale(c.width / W, c.height / H);
+  const rd = g.createRadialGradient(W / 2, H * .38, 0, W / 2, H * .38, Math.max(W, H) * .62);
+  rd.addColorStop(0, "#5a1d30"); rd.addColorStop(.5, "#3a1420"); rd.addColorStop(1, "#1c080e"); g.fillStyle = rd; g.fillRect(0, 0, W, H);
+  const util = Math.min(W * .8, vw / .69 * .8);          // o que cabe na tela quando a câmera para
+  let base = H * .5;
+  if (imgCapa) {
+    const prop = Math.min(1.5, largDe(imgCapa) / altDe(imgCapa)), fh = Math.min(H * .46, (util - 52) / prop), fw = fh * prop;
+    const topo = (H - fh - 52 - 130) / 2;
+    sombra(g, (W - fw) / 2 - 24, topo + 14, fw + 48, fh + 48, 26, .8);
+    moldura(g, (W - fw - 52) / 2, topo, fw, fh, imgCapa, largDe(imgCapa), altDe(imgCapa));
+    base = topo + fh + 52 + 70;
+  }
+  g.textAlign = "center"; g.textBaseline = "middle";
+  const tx = `Parabéns, ${nomeDr}!`; g.font = `500 100px ${CG}`;
+  const tam = Math.min(H * .095, util / g.measureText(tx).width * 100);
+  g.font = `500 ${tam}px ${CG}`; g.fillStyle = "#fffaf8"; g.fillText(tx, W / 2, base);
+  g.font = `500 14px ${DM}`; espaco(g, "4px"); g.fillStyle = "#d9a5b3"; g.fillText((C.turma || "").toUpperCase(), W / 2, base + tam * .5 + 28, util);
+  fundo = c;
+}
+if (capa) abrirFoto(capa, 800).then(m => { imgCapa = m; fundo = null; }).catch(() => {});
+
+const lampada = (() => {
+  const c = novaTela(256, 64), g = c.getContext("2d"); g.scale(128, 32); g.translate(1, 1);
+  const rd = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  [[0, "rgba(255,243,214,1)"], [.4, "rgba(243,220,158,1)"], [.75, "rgba(216,184,120,.22)"], [1, "rgba(216,184,120,0)"]].forEach(([p, x]) => rd.addColorStop(p, x));
+  g.fillStyle = rd; g.fillRect(-1, -1, 2, 2); return c;
+})();
+
+/* ---------- montagem ---------- */
+entrada.innerHTML = `<div class="eyebrow">${esc(T.capaFrase || "")}</div><h2 class="serif">${esc(nome)}</h2>` +
+  `<div class="cover-badge"><svg><use href="#capelo"/></svg><span>${esc(C.curso || "")}</span></div><p>${[C.turma, C.faculdade, C.data].filter(Boolean).map(esc).join("  ·  ")}</p>` +
+  ((C.numeros || []).length ? `<div class="nums">${C.numeros.map(n => `<div><b data-alvo="${Number(n.valor) || 0}" data-mais="${n.mais ? 1 : 0}">0</b><span>${esc(n.texto || "")}</span></div>`).join("")}</div>` : "");
 
 function montar() {
-  const w = innerWidth, h = innerHeight, celular = w < 720;
-  P = Math.round(clamp(h * 1.05, 560, 1000));
-  W = Math.round(clamp(w * 1.15, 560, 1700));
-  H = Math.round(clamp(h * 1.08, 620, 1100));
-  const S = Math.round(Math.max(clamp(W * .36, 330, 560), notas.length * VAO / naParede.length));   // distância entre itens da parede
-  const FH = Math.round(H * (celular ? .34 : .38));            // altura das fotos
-  stage.style.perspective = P + "px";
-  world.innerHTML = ""; objs = [];
+  vw = stage.clientWidth; vh = stage.clientHeight;
+  const celular = vw < 720;
+  D = Math.min(devicePixelRatio || 1, limiteD, Math.max(1, Math.sqrt(2.4e6 / (vw * vh))));
+  tela.width = Math.round(vw * D); tela.height = Math.round(vh * D);
+  margem = toque || calmo ? 8 : 70;
+  P = Math.round(clamp(vh * 1.05, 560, 1000));
+  W = Math.round(clamp(vw * 1.15, 560, 1700));
+  H = Math.round(clamp(vh * 1.08, 620, 1100));
+  S = Math.round(Math.max(clamp(W * .36, 330, 560), notas.length * VAO / naParede.length));   // distância entre quadros
+  FH = Math.round(H * (celular ? .34 : .38));            // altura das fotos
+  CW = Math.round(clamp(vw * .8, 270, 410)); FIO = Math.round(H * (celular ? .1 : .14));
+  Z0 = -Math.round(P * .55 + 520);
+  zFim = Z0 - naParede.length * S - Math.round(S * .4);
 
-  /* entrada: nome do formando, flutuando na boca do corredor */
-  const info = [C.turma, C.faculdade, C.data].filter(Boolean).map(esc).join("  ·  ");
-  const nums = (C.numeros || []).map(n => `<div><b data-alvo="${Number(n.valor) || 0}" data-mais="${n.mais ? 1 : 0}">0</b><span>${esc(n.texto || "")}</span></div>`).join("");
-  const ent = el("entrada", `<div class="eyebrow">${esc(T.capaFrase || "")}</div><h2 class="serif">${esc(nome)}</h2>` +
-    `<div class="cover-badge"><svg><use href="#capelo"/></svg><span>${esc(C.curso || "")}</span></div><p>${info}</p>` + (nums ? `<div class="nums">${nums}</div>` : ""));
-  ent.style.setProperty("--ew", Math.min(820, w - 40) + "px");
-  por(ent, 0, 0, 0, "", "perto");
-
-  /* paredes: quadros alternando esquerda/direita, levemente virados para quem vem andando */
-  const Z0 = -Math.round(P * .55 + 520);
-  naParede.forEach((it, i) => {
-    const z = Z0 - i * S, lado = i % 2 ? 1 : -1, y = -H * .03;
-    // luz e sombra são pintadas NA parede (num plano só dela), para não cortar o teto nem o quadro
-    const cl = el("clarao", `<i></i>`);
-    cl.style.width = Math.round(Math.min(S * 1.5, H)) + "px"; cl.style.height = Math.round(H * .86) + "px";
-    cl.style.setProperty("--sh", FH + 40 + "px");
-    por(cl, lado * (W / 2 - 2), y, z, `rotateY(${-lado * 90}deg)`, "luz");
-
-    const n = el("obra", `<div class="lampada"></div><button class="quadro" aria-label="Abrir foto"><div class="pp">${quadroHTML(it)}</div></button>` + (it.leg ? `<div class="etiqueta">${esc(it.leg)}</div>` : ""));
-    n.style.setProperty("--fh", FH + "px");
-    if (it.lb != null) n.querySelector(".quadro").addEventListener("click", () => abrir(lb, it.lb));
-    por(n, 0, y, z, "");
-    // quanto mais larga a foto, mais o quadro se afasta, para a ponta não entrar na parede
-    const encostar = () => {
-      const lw = n.offsetWidth || FH, x = lado * (W / 2 - lw / 2 * Math.cos(GIRO * Math.PI / 180) - 12);
-      n.style.transform = `translate3d(${x.toFixed(1)}px,${y}px,${z}px) rotateY(${-lado * GIRO}deg) translate(-50%,-50%)`;
-      cl.style.setProperty("--sw", Math.round(lw * .8) + "px");
-    };
-    encostar();
-    const m = n.querySelector("img,video");
-    if (m) m.addEventListener(m.tagName === "IMG" ? "load" : "loadedmetadata", encostar);
+  let vazio = null;
+  objs = naParede.map((it, i) => {
+    const o = { tipo: "quadro", it, z: Z0 - i * S, lado: i % 2 ? 1 : -1, y: -H * .03 };
+    if (vazio) { o.w = vazio.w; o.h = vazio.h; o.sp = vazio.sp; encostar(o); } else { fazerQuadro(o, null); if (!it.leg) vazio = o; }   // moldura vazia até a foto chegar
+    return o;
   });
-  const zFim = Z0 - naParede.length * S - Math.round(S * .4);
-
-  /* mensagens penduradas no teto por fios: recados e capítulos, no meio do corredor */
-  const CW = Math.round(clamp(w * .72, 270, 410)), FIO = Math.round(H * .14);
-  const vao = (Z0 - zFim - S * 1.6) / Math.max(1, notas.length);   // a última fica antes da parede do fundo
-  const FIOS = `<i class="fio e"></i><i class="fio d"></i>`;
-  notas.forEach((nt, k) => {
-    let dentro;
-    if (nt.tipo === "capitulo") {
-      const t = nt.t, ic = ICONES.includes(t.icone) ? t.icone : "dente";
-      dentro = `<button class="placa">${FIOS}<span class="ic"><svg><use href="#${ic}"/></svg></span><span class="when">${esc(t.quando || "")}</span><strong>${esc(t.titulo || "")}</strong><p>${esc(t.texto || "")}</p></button>`;
-    } else {
-      const r = nt.r;
-      dentro = `<button class="recado">${FIOS}` + (r.relacao ? `<span class="tag">${esc(r.relacao)}</span>` : "") +
-        `<p>${esc(r.texto)}</p><b>— ${esc(r.de || "")}</b><span class="ler">toque para ler</span></button>`;
-    }
-    const n = el("pendurado", `<div class="balanco">${dentro}</div>`);
-    n.style.setProperty("--cw", CW + "px");
-    n.style.setProperty("--fio", FIO + "px");
-    n.style.setProperty("--dl", (-k * 1.7) + "s");
-    n.querySelector("button").addEventListener("click", () => abrir(notas, k));
-    const lado = k % 2 ? 1 : -1;
-    por(n, lado * W * (celular ? .12 : .2), -H / 2 + FIO, Math.round(Z0 - S * .7 - k * vao), "", "recado", "translate(-50%,0)");
-  });
-
-  /* parede do fundo: a foto da capa e o parabéns */
-  const fundo = el("fundo", (capa ? `<div class="quadro"><div class="pp"><img src="${capa}" alt=""></div></div>` : "") +
-    `<h2 class="serif">Parabéns, ${esc(nomeDr)}!</h2><div class="eyebrow">${esc(C.turma || "")}</div>`);
-  fundo.style.width = W + 2 + "px"; fundo.style.height = H + 2 + "px";
-  fundo.style.setProperty("--fh", Math.round(H * .46) + "px");
-  por(fundo, 0, 0, zFim, "");
-
-  /* paredes, chão e teto em pedaços */
-  for (let z = P; z > zFim; z -= SEG) {
-    const len = Math.min(SEG, z - zFim), zc = z - len / 2;
-    const pe = () => { const d = el("parede"); d.style.width = len + 2 + "px"; d.style.height = H + "px"; return d; };
-    por(pe(), -W / 2, 0, zc, "rotateY(90deg)", "piso", null, len);
-    por(pe(), W / 2, 0, zc, "rotateY(-90deg)", "piso", null, len);
-    const ch = el("chao"); ch.style.width = W + "px"; ch.style.height = len + 2 + "px";
-    por(ch, 0, H / 2, zc, "rotateX(90deg)", "piso", null, len);
-    const te = el("teto"); te.style.width = W + "px"; te.style.height = len + 2 + "px";
-    por(te, 0, -H / 2, zc, "rotateX(-90deg)", "piso", null, len);
-  }
-
-  /* névoa: quatro películas contínuas rente às paredes, que andam junto com a câmera */
-  const pel = el("pelicula"), K = 10, total = LONGE + SEG * 1.5, comp = total / K;   // passa do último pedaço visível
-  const cores = Array.from({ length: 17 }, (_, i) => `rgba(12,6,8,${nevoa(-total * i / 16).toFixed(3)}) ${(i / 16 * 100).toFixed(2)}%`).join(",");
-  const faixa = (larg, alt, x, y, giro, escala, rumo) => {
-    const d = document.createElement("div");
-    d.style.cssText = `width:${larg}px;height:${alt}px;background:linear-gradient(${rumo},${cores});transform:translate3d(${x}px,${y}px,${-total / 2}px) ${giro} ${escala} translate(-50%,-50%)`;
-    pel.appendChild(d);
-  };
-  faixa(comp, H, -W / 2 + 5, 0, "rotateY(90deg)", `scaleX(${K})`, "to right");
-  faixa(comp, H, W / 2 - 5, 0, "rotateY(-90deg)", `scaleX(${K})`, "to left");
-  faixa(W, comp, 0, H / 2 - 5, "rotateX(90deg)", `scaleY(${K})`, "to top");
-  faixa(W, comp, 0, -H / 2 + 5, "rotateX(-90deg)", `scaleY(${K})`, "to bottom");
-  world.appendChild(pel); pelicula = pel;
+  const vao = (Z0 - zFim - S * 1.6) / Math.max(1, notas.length);   // a última mensagem fica antes da parede do fundo
+  notas.forEach((nt, k) => objs.push({ tipo: "cartao", nt, k, z: Z0 - S * .7 - k * vao, x: (k % 2 ? 1 : -1) * W * (celular ? .07 : .2) }));
+  objs.sort((a, b) => a.z - b.z);                         // de longe para perto
+  fundo = null;
+  pintarCenario();
+  carregarFotos();
 
   camMax = -zFim - Math.round(P * .45);
-  trilho.style.height = Math.round(camMax / VEL + h) + "px";
-  if (aberto) ent.querySelectorAll("[data-alvo]").forEach(b => b.textContent = Number(b.dataset.alvo).toLocaleString("pt-BR") + (b.dataset.mais === "1" ? "+" : ""));
+  trilho.style.height = Math.round(camMax / VEL + vh) + "px";
 }
 
-/* ---------- câmera ---------- */
-let cur = 0, lookX = 0, lookY = 0, alvoX = 0, alvoY = 0, aberto = false;
-const bar = $("progress"), hud = $("hud");
-if (matchMedia("(hover:hover)").matches && !calmo)
-  addEventListener("mousemove", e => { alvoX = (e.clientX / innerWidth - .5) * 7; alvoY = (e.clientY / innerHeight - .5) * -4; }, { passive: true });
+/* ---------- desenho ---------- */
+// desenha uma figura em pé e inclinada, em tirinhas verticais com perspectiva correta
+function tiras(sp, x0, y0, z, ang, w, h, passo, alfa) {
+  const d0 = P - z - cur, c = Math.cos(ang), n = Math.sin(ang), perto = P * .12;
+  let u1 = -w / 2, u2 = w / 2;
+  if (n > 0) u1 = Math.max(u1, (perto - d0) / n); else u2 = Math.min(u2, (perto - d0) / n);
+  if (u1 >= u2) return;
+  const tx = u => (x0 + u * c) * P / (d0 + u * n) * D + cxd;
+  const ini = Math.max(0, Math.round(tx(u1))), fim = Math.min(tela.width, Math.round(tx(u2)));
+  if (ini >= fim) return;
+  const inv = X => { const x = (X - cxd) / D; return clamp((P * x0 - x * d0) / (x * n - P * c), u1, u2); };
+  cx.globalAlpha = alfa;
+  for (let X = ini, ua = inv(ini); X < fim; X += passo) {
+    const l = Math.min(passo, fim - X), ub = inv(X + l), s = P / (d0 + (ua + ub) / 2 * n) * D;
+    const larg = Math.max(.5, (ub - ua) / w * sp.width), sx = Math.min((ua / w + .5) * sp.width, sp.width - larg);
+    cx.drawImage(sp, Math.max(0, sx), 0, larg, sp.height, X, cyd + (y0 - h / 2) * s, l, h * s);
+    ua = ub;
+  }
+}
+const ponto = (x, y, z) => { const s = P / (P - z - cur) * D; return [cxd + x * s, cyd + y * s]; };
+const poli = (...ps) => { cx.beginPath(); ps.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.fill(); };
 
-let tAnt = performance.now();
-function andar(agora) {
-  const dt = Math.min(1000, (agora || performance.now()) - tAnt); tAnt = agora || performance.now();
-  const k = calmo ? 1 : 1 - Math.pow(1 - .085, dt / 16.7);   // suavidade igual em qualquer taxa de quadros
-  const y = scrollY, alvo = clamp(y * VEL, 0, camMax);
-  cur += (alvo - cur) * k;
-  if (Math.abs(alvo - cur) < .05) cur = alvo;
-  const kl = 1 - Math.pow(.95, dt / 16.7);
-  lookX += (alvoX - lookX) * kl; lookY += (alvoY - lookY) * kl;
-  const passo = calmo ? 0 : Math.sin(cur / 140) * Math.min(5, Math.abs(alvo - cur) * .04);   // balanço dos passos
-  world.style.transform = `translateZ(${P}px) rotateX(${lookY.toFixed(3)}deg) rotateY(${lookX.toFixed(3)}deg) translateZ(${-P}px) translate3d(0,${passo.toFixed(2)}px,${cur.toFixed(1)}px)`;
-  pelicula.style.transform = `translateZ(${(-cur).toFixed(1)}px)`;
+function desenharCorredor(agora) {
+  cxd = Math.round((vw / 2 + ox) * D); cyd = Math.round((vh / 2 + oy) * D);
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1;
+  cx.drawImage(cenario, cxd - Math.round(cenario.width / 2), cyd - Math.round(cenario.height / 2));
 
-  for (const o of objs) {
-    const r = o.z + cur;                       // distância do objeto até a "tela" (positivo = já passou)
-    let vis, op = 1, luz = 1;
-    if (o.tipo === "piso") vis = r - o.len / 2 < P && r + o.len / 2 > -LONGE;      // quem escurece é a película
-    else if (o.tipo === "luz") vis = r < P + H && r > -LONGE;
-    else {
-      vis = r < P * .9 && r > -LONGE;
-      luz = Math.round((1 - nevoa(r)) * 50) / 50;                                    // escurece com a distância
-      if (o.tipo === "perto") op = clamp(1 - (r - P * .12) / (P * .4), 0, 1);        // entrada
-      if (o.tipo === "recado") op = clamp(1 - (r + P * .05) / (P * .35), 0, 1);      // some ao passar por ele
-      if (op < .01) vis = false;
+  /* emendas das paredes, riscos do chão e luzes do teto: é o que dá a sensação de andar */
+  const perto = P * .85;
+  for (let z = P - Math.ceil((P + LONGE + cur) / SEG) * SEG; z + cur < P + SEG; z += SEG) {
+    const r = z + cur, l = 1 - nevoa(r);
+    if (l > .02 && z > zFim && r + 26 < perto) {
+      cx.fillStyle = "#000";
+      for (const [m, a] of [[26, .13], [15, .16], [6, .22]]) {
+        cx.globalAlpha = a * l;
+        for (const x of [-W / 2, W / 2]) poli(ponto(x, -H / 2, z + m), ponto(x, H / 2, z + m), ponto(x, H / 2, z - m), ponto(x, -H / 2, z - m));
+      }
     }
-    if (vis !== o.vis) { o.vis = vis; o.node.style.visibility = vis ? "" : "hidden"; }
-    if (vis && Math.abs(op - o.op) > .01) { o.op = op; o.node.style.opacity = op.toFixed(3); }
-    if (vis && luz !== o.luz) { o.luz = luz; o.node.style.filter = luz < 1 ? `brightness(${luz})` : ""; }
+    for (const zz of [z, z - SEG / 2]) if (zz > zFim && zz + cur + 2 < perto) {
+      cx.fillStyle = "#000"; cx.globalAlpha = .35 * (1 - nevoa(zz + cur));
+      poli(ponto(-W / 2, H / 2, zz + 2), ponto(W / 2, H / 2, zz + 2), ponto(W / 2, H / 2, zz - 2), ponto(-W / 2, H / 2, zz - 2));
+    }
+    const zl = z - SEG / 2, ll = 1 - nevoa(zl + cur);
+    if (ll > .02 && zl - 55 > zFim && zl + 55 + cur < perto) {
+      const a = ponto(0, -H / 2, zl + 55), b = ponto(0, -H / 2, zl - 55), s = P / (P - zl - cur) * D;
+      cx.globalAlpha = ll; cx.drawImage(lampada, cxd - W * .13 * s, a[1], W * .26 * s, b[1] - a[1]);
+    }
   }
 
-  const max = document.documentElement.scrollHeight - innerHeight;
-  bar.style.width = (max > 0 ? y / max * 100 : 0) + "%";
-  hud.classList.toggle("some", y > 40 || !aberto);
-  const passou = y - camMax / VEL;             // já rolou para a carta
-  stage.style.opacity = (1 - clamp(passou / innerHeight, 0, 1) * .6).toFixed(3);
-  requestAnimationFrame(andar);
+  /* parede do fundo */
+  if (zFim + cur > -LONGE) {
+    if (!fundo) fazerFundo();
+    const s = P / (P - zFim - cur) * D, x = cxd - W / 2 * s, y = cyd - H / 2 * s;
+    cx.globalAlpha = 1; cx.fillStyle = ESCURO; cx.fillRect(x, y, W * s, H * s);
+    cx.globalAlpha = 1 - nevoa(zFim + cur); cx.drawImage(fundo, x, y, W * s, H * s);
+  }
+
+  const passo = D >= 1.5 ? 2 : 1;
+  for (const o of objs) {
+    if (o.tipo !== "quadro") continue;
+    const l = 1 - nevoa(o.z + cur);
+    if (l > .04 && o.z + cur < P + H / 2) tiras(o.luz, o.lado * (W / 2 - 1), o.y, o.z, -o.lado * Math.PI / 2, o.lw, o.lh, passo * 2, l);
+  }
+  let feitos = 0;
+  for (const o of objs) {
+    const r = o.z + cur; o.vivo = 0;
+    if (r < -LONGE * .82 || r > P * .9) {
+      if (o.tipo === "cartao" && o.sp) { o.sp.forEach(c => c.width = c.height = 0); o.sp = null; }   // devolve a memória
+      continue;
+    }
+    const l = 1 - nevoa(r);
+    if (o.tipo === "quadro") {
+      const ang = -o.lado * GIRO, dx = o.w / 2 * Math.cos(ang), dz = o.w / 2 * Math.sin(ang);
+      if (P - r - Math.abs(dz) < P * .12) continue;
+      if (l < .98) {                                      // fundo escuro: a névoa não deixa o quadro transparente
+        cx.globalAlpha = 1; cx.fillStyle = ESCURO; const t = o.y - o.h / 2 + 24, b = t + FH + 50;
+        poli(ponto(o.x - dx, t, o.z + dz), ponto(o.x + dx, t, o.z - dz), ponto(o.x + dx, b, o.z - dz), ponto(o.x - dx, b, o.z + dz));
+      }
+      const s = P / (P - r) * D; o.vivo = 1;
+      tiras(nivel(o.sp, s * o.h / o.sp[0].height * .75), o.x, o.y, o.z, ang, o.w, o.h, passo, l);
+    } else {
+      const op = clamp(1 - (r + P * .05) / (P * (vw < 720 ? .16 : .35)), 0, 1);   // some ao passar por ele
+      if (op < .01) continue;
+      if (!o.sp) { if (feitos++) continue; fazerCartao(o); }    // no máximo um cartão novo por quadro de animação
+      const s = P / (P - r) * D, gira = calmo ? 0 : .031 * Math.sin(agora / 1114 + o.k * 1.5);
+      const sp = nivel(o.sp, s * (o.w + o.M * 2) / o.sp[0].width);
+      cx.setTransform(s * Math.cos(gira), s * Math.sin(gira), -s * Math.sin(gira), s * Math.cos(gira), cxd + o.x * s, cyd - H / 2 * s);
+      if (l < .98) { cx.globalAlpha = op; cx.fillStyle = ESCURO; cx.fillRect(-o.w / 2, FIO, o.w, o.h); }
+      cx.globalAlpha = op * l;
+      cx.drawImage(sp, -o.w / 2 - o.M, 0, o.w + o.M * 2, FIO + o.h + o.M * 2);
+      cx.setTransform(1, 0, 0, 1, 0, 0); o.vivo = op;
+    }
+  }
 }
 
-montar();
-requestAnimationFrame(andar);
+/* ---------- toque/clique: descobre o que está embaixo do dedo ---------- */
+function achar(e) {
+  const x = e.clientX - cxd / D, y = e.clientY - cyd / D;
+  for (let i = objs.length - 1; i >= 0; i--) {
+    const o = objs[i]; if (!o.vivo || o.vivo < .4) continue;
+    const d0 = P - o.z - cur;
+    if (o.tipo === "cartao") {
+      const s = P / d0;
+      if (Math.abs(x - o.x * s) < o.w / 2 * s && y > (FIO - H / 2) * s && y < (FIO + o.h - H / 2) * s) return o;
+    } else {
+      const n = Math.sin(-o.lado * GIRO), c = Math.cos(GIRO), u = (P * o.x - x * d0) / (x * n - P * c), d = d0 + u * n;
+      if (d > 0 && Math.abs(u) < o.w / 2 && Math.abs(y * d / P - o.y) < o.h / 2) return o;
+    }
+  }
+}
+tela.addEventListener("click", e => {
+  const o = achar(e); if (!o) return;
+  if (o.tipo === "cartao") abrir(notas, o.k); else if (o.it.lb != null) abrir(lb, o.it.lb);
+});
+
+/* ---------- câmera ---------- */
+let alvoX = 0, alvoY = 0, lookX = 0, lookY = 0;
+const bar = $("progress"), hud = $("hud");
+if (!toque && !calmo) addEventListener("mousemove", e => {
+  alvoX = (.5 - e.clientX / innerWidth) * 110; alvoY = (.5 - e.clientY / innerHeight) * 60;
+  tela.style.cursor = achar(e) ? "pointer" : "";
+}, { passive: true });
+
+let tAnt = performance.now(), lentos = 0;
+function andar(agora) {
+  requestAnimationFrame(andar);
+  const dt = clamp(agora - tAnt, 0, 1000); tAnt = agora;
+  const y = scrollY, alvo = clamp(y * VEL, 0, camMax), suave = v => calmo ? 1 : 1 - Math.pow(1 - v, dt / 16.7);
+  cur += (alvo - cur) * suave(toque ? .16 : .085);         // suavidade igual em qualquer taxa de quadros
+  if (Math.abs(alvo - cur) < .05) cur = alvo;
+  lookX += (alvoX - lookX) * suave(.05); lookY += (alvoY - lookY) * suave(.05);
+  ox = lookX; oy = lookY + (calmo ? 0 : Math.sin(cur / 140) * Math.min(4, Math.abs(alvo - cur) * .04));   // balanço dos passos
+
+  const max = document.documentElement.scrollHeight - innerHeight;
+  bar.style.transform = `scaleX(${max > 0 ? (y / max).toFixed(4) : 0})`;
+  hud.classList.toggle("some", y > 40 || !aberto);
+  const op = clamp(1 - (cur - P * .12) / (P * .4), 0, 1);  // o nome passa por você e some
+  entrada.style.visibility = op > .01 ? "" : "hidden";
+  if (op > .01) { entrada.style.opacity = op.toFixed(3); entrada.style.transform = `translate(-50%,-50%) translate(${ox.toFixed(1)}px,${oy.toFixed(1)}px) scale(${(P / (P - cur)).toFixed(4)})`; }
+
+  // só desenha quando o corredor aparece (nem na abertura, nem embaixo da carta)
+  if (aberto && y < camMax / VEL + vh * 1.3) {
+    desenharCorredor(agora);
+    // aparelho lento: diminui a resolução sozinho
+    if (carregando) lentos = 0; else if (dt > 26 && dt < 120) lentos++; else if (lentos > 0) lentos -= .5;
+    if (lentos > 45 && D > 1.25) { lentos = 0; baixarResolucao(); }
+  }
+  particulas(dt);
+}
+
+// troca só a resolução da tela; quadros e cartões já prontos continuam valendo
+function baixarResolucao() {
+  limiteD = D = Math.max(1.25, D * .75);
+  tela.width = Math.round(vw * D); tela.height = Math.round(vh * D);
+  const c = novaTela((vw + margem * 2) * D, (vh + margem * 2) * D);
+  c.getContext("2d").drawImage(cenario, 0, 0, c.width, c.height); cenario = c;
+}
+function refazer() {
+  const frac = camMax ? scrollY * VEL / camMax : 0;
+  montar();
+  if (frac > 0 && frac <= 1) { const y = frac * camMax / VEL; if (Math.abs(y - scrollY) > 2) scrollTo(0, y); cur = frac * camMax; }
+}
+// no celular a barra de endereço some e volta durante a rolagem: isso NÃO pode remontar o corredor.
+// O palco usa a altura máxima da tela (100lvh), que não muda com a barra; só refaz se ela mudar de verdade.
 let rt;
 addEventListener("resize", () => {
   clearTimeout(rt);
-  rt = setTimeout(() => {
-    const frac = camMax ? clamp(scrollY * VEL / camMax, 0, 1) : 0, naCarta = scrollY > camMax / VEL;
-    montar();
-    if (!naCarta) { scrollTo(0, frac * camMax / VEL); cur = frac * camMax; }
-  }, 200);
+  rt = setTimeout(() => { if (stage.clientWidth !== vw || Math.abs(stage.clientHeight - vh) > (toque ? 120 : 0)) { refazer(); medirBrilho(); } }, 200);
 });
+
+montar();
+// as letras dos cartões dependem das fontes: quando chegarem, refaz os cartões
+if (document.fonts && document.fonts.load) Promise.all([`300 15px ${DM}`, `400 13px ${DM}`, `500 14px ${DM}`, `500 32px ${CG}`, `600 22px ${CG}`, `400 70px ${CG}`].map(f => document.fonts.load(f, "aç“")))
+  .then(() => { objs.forEach(o => { if (o.tipo === "cartao") o.sp = null; }); fundo = null; }).catch(() => {});
 
 /* ---------- contadores da entrada ---------- */
 const contar = b => {
@@ -270,28 +557,30 @@ document.querySelectorAll(".reveal").forEach(n => io.observe(n));
 
 /* ---------- brilhos flutuantes + chuva de capelos ---------- */
 const cv = $("brilho"), ctx = cv.getContext("2d");
-let CWd, CHd, parts = [], chuva = [];
-const resize = () => { const d = devicePixelRatio || 1; CWd = innerWidth; CHd = innerHeight; cv.width = CWd * d; cv.height = CHd * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
-resize(); addEventListener("resize", resize);
-for (let i = 0; i < (calmo ? 0 : 30); i++) parts.push({ x: Math.random() * CWd, y: Math.random() * CHd, r: Math.random() * 1.5 + .4, v: Math.random() * .25 + .08, a: Math.random() * Math.PI * 2 });
-const desenhar = () => {
+let CWd = 0, CHd = 0, parts = [], chuva = [], emojis = [];
+function medirBrilho() { const d = Math.min(1.5, devicePixelRatio || 1); CWd = vw; CHd = vh; cv.width = CWd * d; cv.height = CHd * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+medirBrilho();
+for (let i = 0; i < (calmo ? 0 : toque ? 18 : 30); i++) parts.push({ x: Math.random() * CWd, y: Math.random() * CHd, r: Math.random() * 1.5 + .4, v: Math.random() * .25 + .08, a: Math.random() * Math.PI * 2 });
+function particulas(dt) {
+  const q = Math.min(6, dt / 16.7);            // mesma velocidade em qualquer taxa de quadros
   ctx.clearRect(0, 0, CWd, CHd);
+  ctx.fillStyle = "#f3dc9e";
   parts.forEach(p => {
-    p.y -= p.v; p.a += .02; if (p.y < -10) { p.y = CHd + 10; p.x = Math.random() * CWd; }
+    p.y -= p.v * q; p.a += .02 * q; if (p.y < -10) { p.y = CHd + 10; p.x = Math.random() * CWd; }
     ctx.globalAlpha = .3 + Math.sin(p.a) * .2;
-    ctx.fillStyle = "#f3dc9e"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
   });
+  ctx.globalAlpha = 1;
   chuva = chuva.filter(c => c.y < CHd + 60);
   chuva.forEach(c => {
-    c.vy += .12; c.x += c.vx; c.y += c.vy; c.rot += c.vr;
-    ctx.save(); ctx.globalAlpha = 1; ctx.translate(c.x, c.y); ctx.rotate(c.rot);
-    ctx.font = c.s + "px serif"; ctx.textAlign = "center"; ctx.fillText(c.e, 0, 0); ctx.restore();
+    c.vy += .12 * q; c.x += c.vx * q; c.y += c.vy * q; c.rot += c.vr * q;
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot);
+    const t = c.s * 1.33; ctx.drawImage(c.e, -t / 2, -t / 2, t, t); ctx.restore();
   });
-  requestAnimationFrame(desenhar);
-};
-requestAnimationFrame(desenhar);
+}
+requestAnimationFrame(andar);
 const festa = () => {
-  const emojis = ["🎓", "🦷", "✨", "❤️", "🎉"];
+  if (!emojis.length) emojis = ["🎓", "🦷", "✨", "❤️", "🎉"].map(e => { const c = novaTela(80, 80), g = c.getContext("2d"); g.font = "60px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(e, 40, 44); return c; });
   for (let i = 0; i < 70; i++) chuva.push({ x: CWd / 2 + (Math.random() - .5) * 120, y: CHd * .7, vx: (Math.random() - .5) * 12, vy: -Math.random() * 13 - 6, rot: 0, vr: (Math.random() - .5) * .2, s: 18 + Math.random() * 18, e: emojis[i % emojis.length] });
 };
 $("confeteBtn").addEventListener("click", festa);
@@ -313,7 +602,7 @@ $("openBtn").addEventListener("click", () => {
   document.body.classList.remove("locked");
   document.body.classList.add("open");
   aberto = true;
-  world.querySelectorAll(".entrada [data-alvo]").forEach(contar);
+  entrada.querySelectorAll("[data-alvo]").forEach(contar);
   if (G.musica) audio.play().catch(() => {});
   setTimeout(festa, 700);
 });
@@ -333,8 +622,8 @@ const mostrar = () => {
   } else boxC.innerHTML = it.tipo === "video" ? `<video src="${it.src}" controls autoplay playsinline></video>` : `<img src="${it.src}" alt="">`;
   if (it.tipo === "video" && !audio.paused) audio.pause();
 };
-function abrir(l, i) { lista = l; atual = i; mostrar(); box.classList.add("open"); }
-const fechar = () => { box.classList.remove("open"); boxC.innerHTML = ""; };
+function abrir(l, i) { lista = l; atual = i; mostrar(); box.classList.add("open"); if (toque) document.body.classList.add("locked"); }
+const fechar = () => { box.classList.remove("open"); document.body.classList.remove("locked"); boxC.innerHTML = ""; };
 const mover = d => { if (lista.length) { atual = (atual + d + lista.length) % lista.length; mostrar(); } };
 $("lbClose").addEventListener("click", fechar);
 $("lbPrev").addEventListener("click", () => mover(-1));

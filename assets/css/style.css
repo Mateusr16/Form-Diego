@@ -19,8 +19,8 @@ svg{fill:currentColor}
 .orn:before,.orn:after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--lilac))}
 .orn:after{transform:scaleX(-1)}
 
-.progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--mint),var(--lilac));z-index:30;pointer-events:none}
-#brilho{position:fixed;inset:0;width:100%;height:100%;z-index:25;pointer-events:none}
+.progress{position:fixed;top:0;left:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 0;background:linear-gradient(90deg,var(--mint),var(--lilac));z-index:30;pointer-events:none}
+#brilho{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:25;pointer-events:none}
 
 /* ---------- ABERTURA ---------- */
 .intro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:28px;overflow:hidden;transition:opacity 1.2s ease,visibility 1.2s,transform 1.5s var(--ease)}
@@ -96,30 +96,17 @@ footer strong{color:var(--lilac-soft);font-weight:500}
 
 /* =====================================================================
    CORREDOR 3D — a câmera anda pelo corredor conforme a página rola.
-   Paredes, chão e teto são montados em pedaços pelo app.js.
+   Paredes, quadros e mensagens são desenhados pelo app.js num único canvas
+   (muitas camadas de CSS 3D estouravam a memória de vídeo dos celulares).
    ===================================================================== */
 main{pointer-events:none}
-.stage{position:fixed;inset:0;z-index:1;overflow:hidden;perspective:900px;perspective-origin:50% 50%;background:#0c0608}
-.world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
-.world>*{position:absolute;left:0;top:0;transform-origin:0 0}
-.pelicula{width:0;height:0;transform-style:preserve-3d;pointer-events:none}
-.pelicula>*{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
-.nevoa{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,#0c0608aa 100%)}
+/* 100lvh = altura com a barra de endereço escondida: não muda durante a rolagem */
+.stage{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:1;overflow:hidden;background:#0c0608}
+#corredor{position:absolute;inset:0;width:100%;height:100%;display:block}
 .trilho{pointer-events:none}
 
-/* paredes, chão e teto */
-.parede{background:
-  linear-gradient(90deg,#00000066 0,transparent 3%,transparent 97%,#00000066 100%),
-  linear-gradient(180deg,#2a0f18 0,#4a1a2a 10%,#3d1522 60%,#d8b87866 60.4%,#d8b87866 61%,#22090f 61.4%,#1a070c 100%)}
-.chao{background:
-  linear-gradient(90deg,transparent 30%,#d8b87899 30.3%,#d8b87899 30.8%,#6a1a33 31%,#7a1f3d 50%,#6a1a33 69%,#d8b87899 69.2%,#d8b87899 69.7%,transparent 70%),
-  repeating-linear-gradient(90deg,#24140e 0,#2c1a12 46px,#160c08 47px,#160c08 48px)}
-.teto{background:
-  radial-gradient(ellipse 16% 10% at 50% 50%,#fff3d6 0,#f3dc9e 30%,#d8b87833 60%,transparent 75%),
-  linear-gradient(90deg,#0c0507,#1d0b11 20%,#1d0b11 80%,#0c0507)}
-
 /* entrada */
-.entrada{width:var(--ew);padding:60px 20px;text-align:center;color:var(--white);pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 50%,#0c0608f0 0,#0c0608b3 55%,transparent 100%)}
+.entrada{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(820px,calc(100% - 24px));padding:60px 20px;text-align:center;color:var(--white);pointer-events:none;background:radial-gradient(ellipse 60% 55% at 50% 50%,#0c0608f0 0,#0c0608b3 55%,transparent 100%)}
 .entrada h2{font-size:clamp(56px,11vw,128px);font-weight:500;margin:14px 0 18px;line-height:1;text-shadow:0 10px 40px #000}
 .entrada p{color:var(--lilac-soft);font-size:15px;margin:20px 0 0;letter-spacing:.04em}
 .nums{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
@@ -127,56 +114,13 @@ main{pointer-events:none}
 .nums b{display:block;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:38px;line-height:1}
 .nums span{display:block;margin-top:6px;color:var(--lilac-soft);font-size:12px}
 
-/* quadros nas paredes */
-.obra{display:flex;flex-direction:column;align-items:center}
-/* luz e sombra de cada quadro, pintadas na parede; a luz se apaga antes de chegar à borda */
-.clarao{pointer-events:none;background:radial-gradient(ellipse 50% 42% at 50% 42%,#ffe9b840 0,#ffe9b82b 30%,#ffe9b812 60%,#ffe9b805 82%,transparent 100%)}
-.clarao i{position:absolute;left:50%;top:50%;width:var(--sw,200px);height:var(--sh);transform:translate(-50%,-46%);background:#0007;box-shadow:0 10px 36px 12px #0009}
-.obra .lampada{position:relative;width:42%;height:9px;border-radius:5px;margin-bottom:12px;background:linear-gradient(#fff0c4,#a97f3a)}
-.quadro{position:relative;display:block;padding:12px;border:0;border-radius:2px;cursor:zoom-in;background:linear-gradient(135deg,#f3dc9e,#a97f3a 35%,#e9cf8f 55%,#7d5a24);box-shadow:inset 0 0 0 2px #5a3f16}
-.quadro .pp{background:#f6efe6;padding:var(--pp,14px);box-shadow:inset 0 2px 8px #0004}
-.quadro img,.quadro video{display:block;height:var(--fh);width:auto;max-width:calc(var(--fh) * 1.5);object-fit:cover;background:#2b141c}
-.quadro .vazio{height:var(--fh);width:calc(var(--fh) * .8);display:grid;place-items:center;color:#9a7f86;font-size:14px;text-align:center}
-.quadro .play{position:absolute;inset:0;display:grid;place-items:center}
-.quadro .play span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#fffaf8dd;color:var(--ink);padding-left:4px}
-.etiqueta{margin-top:14px;padding:6px 12px;background:#f6efe6;color:var(--ink);font-size:13px;border-radius:2px;box-shadow:0 6px 14px #0008;max-width:260px;text-align:center}
-
-/* capítulos da linha do tempo: placas penduradas junto com os recados */
-.placa{position:relative;display:block;width:100%;padding:26px 26px 24px;text-align:center;color:var(--white);cursor:pointer;border-radius:4px;background:linear-gradient(160deg,#4a1a2a,#2b141c 60%,#22090f);border:1px solid #d8b878aa;box-shadow:0 34px 60px #000c,inset 0 0 0 6px #22090f,inset 0 0 0 7px #d8b87855}
-.placa .ic{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--grena);box-shadow:0 0 0 6px #7a1f3d55}
-.placa .ic svg{width:20px;height:20px;color:var(--mint)}
-.placa .when{display:block;font-size:13px;letter-spacing:.26em;color:var(--mint);text-transform:uppercase}
-.placa strong{display:block;font-family:"Cormorant Garamond",serif;font-size:32px;font-weight:500;margin:4px 0 10px}
-.placa p{margin:0;color:var(--lilac-soft);line-height:1.65;font-size:15px}
-
-/* recados pendurados no teto */
-.pendurado{width:var(--cw)}
-.balanco{transform-origin:50% calc(var(--fio) * -1);animation:balanca 7s ease-in-out infinite;animation-delay:var(--dl,0s)}
-@keyframes balanca{0%,100%{transform:rotate(-1.8deg)}50%{transform:rotate(1.8deg)}}
-.recado{position:relative;display:block;width:100%;text-align:left;padding:30px 26px 20px;border:0;border-radius:4px;border-top:5px solid var(--grena);background:linear-gradient(180deg,#fffaf8,#f4ebe4);color:var(--ink);box-shadow:0 34px 60px #000c;cursor:pointer}
-.fio{position:absolute;bottom:100%;width:2px;height:var(--fio);background:linear-gradient(#8c672c,#d8b878 40%,#c9a55e)}
-.fio.e{left:14%}.fio.d{right:14%}
-.fio:before{content:"";position:absolute;top:0;left:-6px;width:14px;height:5px;border-radius:0 0 7px 7px;background:#c9a55e}
-.fio:after{content:"";position:absolute;bottom:-6px;left:-4px;width:10px;height:12px;border-radius:2px;background:linear-gradient(#e9cf8f,#8c672c)}
-.recado:before{content:"\201C";position:absolute;top:-2px;left:16px;font-family:"Cormorant Garamond",serif;font-size:70px;color:var(--lilac);line-height:1}
-.recado .tag{display:inline-block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:#7a1f3d14;color:var(--grena);margin-left:34px}
-.recado p{margin:10px 0 14px;line-height:1.6;font-size:15px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
-.recado b{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;color:var(--plum)}
-.recado .ler{display:block;margin-top:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-
-/* parede do fundo */
-.fundo{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at 50% 35%,#5a1d30 0,#3a1420 45%,#22090f 100%);box-shadow:inset 0 0 160px #000}
-.fundo .quadro img{height:var(--fh)}
-.fundo h2{font-size:calc(var(--fh) * .2);font-weight:500;margin:.4em 0 .1em;text-shadow:0 8px 30px #000}
-.fundo .eyebrow{font-size:calc(var(--fh) * .035)}
-
 /* dica de rolar */
 .hud{position:fixed;left:50%;bottom:26px;z-index:3;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--lilac-soft);pointer-events:none;transition:opacity .6s;text-shadow:0 2px 10px #000}
 .hud i{width:1px;height:40px;background:linear-gradient(var(--lilac),transparent);animation:cue 2s ease-in-out infinite}
 .hud.some{opacity:0}
 
 /* carta sobe por cima do fim do corredor */
-.fim{position:relative;z-index:2;pointer-events:auto;padding-top:35vh;background:linear-gradient(180deg,transparent 0,#120a0dd9 22%,#120a0df5 45%)}
+.fim{position:relative;z-index:2;pointer-events:auto;padding-top:35vh;padding-top:35lvh;background:linear-gradient(180deg,transparent 0,#120a0dd9 22%,#120a0d 45%)}
 .fim .section{padding-top:20px}
 footer{position:relative;z-index:2;background:#120a0d}
 
@@ -192,6 +136,5 @@ footer{position:relative;z-index:2;background:#120a0d}
   .nums{gap:8px;margin-top:22px}
   .nums div{min-width:0;flex:0 0 calc(50% - 4px);padding:10px 8px}
   .nums b{font-size:30px}
-  .recado{padding:26px 18px 16px}
-  .recado p{font-size:14px;-webkit-line-clamp:8}
+  .music{backdrop-filter:none}
 }

@@ -185,6 +185,24 @@ Fico feliz e torço pelo seu sucesso, pelo seu futuro. Deus o conserve e guarde 
 
 Atenciosamente, de seu antigo colega de sala, `,
         relacao: "Amigo"
+    },
+    
+    {
+        de: "Jedinho",
+        texto: `Diego, hoje é dia de celebrar uma conquista que representa muito mais do que a conclusão de uma etapa. É a celebração de todo o esforço, dedicação, renúncias e sonhos que fizeram você chegar até aqui. E eu não poderia deixar de dizer o quanto fico feliz e orgulhoso por ver você vivendo esse momento tão especial.
+
+Você é uma daquelas pessoas que a vida nos presenteia e que, de alguma forma, se tornam essenciais na nossa caminhada. Tenho um carinho enorme por você, uma consideração imensa e uma gratidão muito grande por ter você na minha vida. Talvez eu nem consiga expressar em palavras o quanto você é especial e o quanto sua presença é importante para mim.`,
+        relacao: "Amigo"
+    },
+    
+    {
+        de: "Jedinho",
+        texto: `Hoje, mais do que parabenizar o profissional que você está se tornando, quero parabenizar a pessoa que você é. Que Deus continue iluminando seus passos, abrindo caminhos e colocando oportunidades lindas diante de você. Que essa conquista seja apenas o começo de uma trajetória repleta de realizações, felicidade e propósito.
+
+Saiba que estarei sempre na torcida por você, vibrando com suas conquistas e desejando o melhor que a vida pode oferecer. Você merece viver tudo isso e muito mais!
+
+Parabéns pela formatura, é muito sucesso!`,
+        relacao: "Amigo"
     },    
 
     {

@@ -1,5 +1,13 @@
 # Diário de bordo — Memórias da Formatura (Odontologia)
 
+## 09/12/2026 — Corredor refeito para o celular
+- **Problema (celular do Mateus, Android/Chrome):** pedaços do corredor e da abertura sumiam e a rolagem pulava. Causa: o CSS 3D criava dezenas de camadas grandes e estourava a memória de vídeo. Além disso, a barra de endereço aparecendo/sumindo remontava o corredor durante a rolagem.
+- **Solução:** o corredor inteiro é desenhado num único canvas 2D (`#corredor`, em app.js). Continua abrindo com dois cliques no index.html. O palco usa a altura 100lvh e não remonta quando a barra de endereço muda.
+- Fotos são reduzidas em segundo plano (há originais de 3024x4032) e cartões fora da vista saem da memória. Aparelho lento baixa a resolução sozinho.
+- Arquivos no index.html levam `?v=3`: ao publicar mudança em css/js/config, aumentar o número para o celular não usar a versão antiga guardada.
+- Medido no Chrome simulando celular 390x844: 60 quadros/s; com processador 4x mais lento, ~45; 6x, 33 a 40. Antes: ~3. Conferido também 1366x768 e abrindo o arquivo direto, sem erros.
+- **Pendência:** confirmar no celular real depois de publicar.
+
 ## 09/12/2026 — Corredor: luzes, sombras e capítulos pendurados
 - Luzes cortadas: o facho ficava no plano inclinado do quadro e atravessava parede e teto. Agora luz e sombra são pintadas na própria parede (`.clarao`) e somem antes da borda. Quadros largos se afastam mais da parede para a ponta não entrar nela.
 - Sombras em faixas no fim do túnel: cada pedaço de chão/parede tinha uma transparência diferente. Agora os pedaços são sólidos e o escurecimento vem de uma névoa contínua que anda com a câmera (`.pelicula`).
