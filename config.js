@@ -149,6 +149,22 @@ Que  Deus te abençoe, e que Maria o cubra com seu manto sagrado.
 É muito bom ter esse profissional de garra na nossa família. Tia Neusa que te adimira muuuuito. ❤️🫶🌻`,
         relacao: "Tia"
     },
+
+    {
+        de: "Júlio e Família",
+        texto: `Diego, hoje é dia de celebrar não apenas a sua formatura em Odontologia, mas toda a trajetória de luta, coragem e determinação que trouxe você até aqui!
+
+Eu sei o quanto você batalhou para chegar a esse momento. Foram noites de trabalho, dias de estudo, responsabilidades, desafios e muitas renúncias. Você foi firme, tirou sua carteira de motorista, trabalhou à noite e, mesmo diante das dificuldades, não desistiu do seu sonho.
+
+Sua caminhada mostra que as grandes conquistas não acontecem por acaso. Elas são construídas com esforço, persistência e muita vontade de vencer.
+
+Que orgulho ver você chegando tão longe! Que essa seja apenas a primeira de muitas conquistas de uma carreira linda e abençoada. Que Deus ilumine suas mãos, sua inteligência e seu caminho nessa profissão tão bonita.
+
+Você merece cada aplauso, cada conquista e cada sorriso que ainda ajudará a transformar!
+
+Parabéns, doutor Diego! Você venceu mais uma etapa e tem um futuro brilhante pela frente! ❤️🎓🦷`,
+        relacao: "Tio"
+    },    
     
     {
         de: "Leninha",
@@ -282,7 +298,18 @@ Você merece cada conquista! Parabéns, gato! Que venham muitos motivos para com
       de: "Beatriz",
       texto: "PARABENSSSSSSSSSSSSSSSSSSSSSSSS DIEGO\nApesar de não conversarmos muito, nas oportunidades em que tive, vejo que é uma pessoa incrível, e tenho certeza que vai ser um profissional melhor ainda!!\nMomentos difíceis vão surgir, com desafios, mas são justamente eles que tornam a caminhada ainda melhor e nos fazem crescer! Siga com a certeza que está dando seu melhor, que tenho certeza que muitas portas vão se abrir!\nSe precisar de ajuda, procura o Mateus, que tenho certeza que ele vai te ajudar kkkkkkkkkkkkkk\nBeijosssss",
       relacao: "Amigos"
-    }
+    },
+
+    {
+        de: "Bruna",
+        texto: `Querido Diego,
+
+Enfim chegou o tão aguardado e sonhado momento né?! Meu desejo é que você tenha todo sucesso do mundo meu amigo. Sou grata a Deus por poder acompanhar o seu esforço e a sua vitória! 
+Que essa seja apenas a primeira delas, e que seu caminho profissional seja abençoado.
+Mesmo de longe, continuo torcendo por você, hoje e sempre!! 
+Parabéns pela conquista 🤍🙏🏽😘`,
+        relacao: "Amiga"
+    },    
   ],
 
   /* ----- Carta final (cada linha entre aspas é um parágrafo) ----- */
