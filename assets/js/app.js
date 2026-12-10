@@ -67,10 +67,10 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // s
 scrollTo(0, 0);
 const stage = $("stage"), tela = $("corredor"), cx = tela.getContext("2d", { alpha: false }), trilho = $("trilho"), entrada = $("entrada");
 const toque = matchMedia("(pointer:coarse)").matches;
-const VEL = 2.2;          // unidades do corredor andadas por pixel rolado
+let VEL = 2.2;          // unidades do corredor andadas por pixel rolado
 const SEG = 700;          // distância entre as luzes do teto e entre as emendas da parede
 // espaço entre quadros e entre mensagens: é FIXO. Cada foto ou mensagem nova deixa o corredor mais comprido.
-const ESPACO_FOTO = { celular: 640, pc: 700 }, ESPACO_MSG = 1150;
+const ESPACO_FOTO = { celular: 1100, pc: 700 }, ESPACO_MSG = 1150;
 const GIRO = 68 * Math.PI / 180;   // ângulo dos quadros (90 = colado na parede)
 const ESCURO = "rgb(12,6,8)";
 // quanto a névoa cobre um ponto à distância r da câmera (0 = nada, 1 = tudo)
@@ -261,7 +261,7 @@ function fazerCartao(o) {
   const nt = o.nt, cap = nt.tipo === "capitulo", M = 34, pad = CW < 330 ? 20 : 26, q = clamp(D, 1.25, 2);
   const med = novaTela(1, 1).getContext("2d");
   med.font = `300 15px ${DM}`;
-  const linhas = quebrar(med, cap ? nt.t.texto || "" : nt.r.texto, CW - pad * 2, vw < 720 ? 6 : 9), alt = cap ? 24 : 23;
+  const linhas = quebrar(med, cap ? nt.t.texto || "" : nt.r.texto, CW - pad * 2, 9), alt = cap ? 24 : 23;
   const topo = cap ? 148 : 62, ch = topo + linhas.length * alt + (cap ? 22 : 72);
   o.w = CW; o.h = ch; o.M = M;
   const c = novaTela((CW + M * 2) * q, (FIO + ch + M * 2) * q), g = c.getContext("2d");
@@ -348,16 +348,16 @@ function montar() {
   P = Math.round(clamp(vh * 1.05, 560, 1000));
   W = Math.round(clamp(vw * 1.15, 560, 1700));
   H = Math.round(clamp(vh * 1.08, 620, 1100));
-  LONGE = celular ? 3500 : 4600;
+  LONGE = celular ? 4000 : 4600; VEL = celular ? 2.8 : 2.2;
   S = Math.round(Math.max(celular ? ESPACO_FOTO.celular : ESPACO_FOTO.pc, notas.length * ESPACO_MSG / naParede.length));   // distância entre quadros
   FH = Math.round(H * (celular ? .34 : .38));            // altura das fotos
-  CW = Math.round(clamp(vw * .8, 270, 410)); FIO = Math.round(H * (celular ? .07 : .14));
+  CW = Math.round(clamp(vw * .8, 270, 410)); FIO = Math.round(H * (celular ? .19 : .14));
   Z0 = -Math.round(P * .55 + 520 + S * .7);
   zFim = Z0 - naParede.length * S - Math.round(S * .4);
 
   vazio = null;
   objs = naParede.map((it, i) => {
-    const o = { tipo: "quadro", it, z: Z0 - i * S, lado: i % 2 ? 1 : -1, y: H * (celular ? .085 : -.03) };   // no celular: mensagens em cima, quadros embaixo
+    const o = { tipo: "quadro", it, z: Z0 - i * S, lado: i % 2 ? 1 : -1, y: -H * .03 };
     if (vazio) { o.w = vazio.w; o.h = vazio.h; o.sp = vazio.sp; encostar(o); } else { fazerQuadro(o, null); if (!it.leg) vazio = { w: o.w, h: o.h, sp: o.sp }; }   // moldura vazia até a foto chegar
     return o;
   });

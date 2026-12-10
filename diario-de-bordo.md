@@ -1,5 +1,12 @@
 # Diário de bordo — Memórias da Formatura (Odontologia)
 
+## 10/12/2026 — Celular: mais profundidade entre as fotos
+- Pedido do Mateus: as mensagens tinham ficado muito em cima; era só para afastar as fotos em profundidade.
+- Só no celular: distância entre fotos de 640 para 1100 (`ESPACO_FOTO.celular`); quadros de volta à altura original; fios mais longos, com a mensagem no meio da tela; prévia de volta a 9 linhas.
+- Cada rolada anda mais no celular (VEL 2.8) para o corredor maior não cansar. Computador sem mudança.
+- Versão dos arquivos: `?v=5`. Testado simulando 390x844, 360x640 e 1366x768: 60 quadros/s no celular normal e 57 com processador 4x mais lento.
+- **Pendência:** conferir no celular real depois de publicar.
+
 ## 09/12/2026 — Corredor com espaço fixo (mensagens e fotos desembolaram)
 - **Problema (print do Mateus no celular):** tudo muito junto. O comprimento do corredor era dividido pelas fotos; ao passar de 24 para 66 fotos, a distância entre elas no celular caiu de 1077 para 392.
 - **Agora o espaço é fixo** (`ESPACO_FOTO` e `ESPACO_MSG`, no app.js): cada foto ou mensagem nova deixa o corredor mais comprido, sem apertar as outras.
