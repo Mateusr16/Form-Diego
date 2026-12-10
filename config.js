@@ -103,7 +103,13 @@ Parabéns pela tão sonhada formatura em Odontologia! Que orgulho ver você conq
 
 Com muito carinho e orgulho, da sua madrinha e padrinho! ❤️`,
         relacao: "Dinha"
-    },        
+    },
+    
+    {
+        de: "Dudu",
+        texto: `Diego, Que orgulho ver você conquistando esse sonho! Que Deus ilumine sua caminhada e faça de você um profissional de muito sucesso. Parabéns pela formatura! Seu padrinho estará sempre torcendo por você. ❤️`,
+        relacao: "Dinho"
+    },    
 
     {
         de: "Laura",
@@ -128,13 +134,71 @@ Com muito carinho e orgulho, da sua madrinha e padrinho! ❤️`,
         texto: `Parabéns pela formatura, meu sobrinho! 
         Ver você se tornar dentista enche o meu coração de orgulho. Que sua carreira seja brilhante, cheia de realizações e de muitos sorrisos transformados pelo seu talento. Você merece todo o sucesso do mundo!`,
         relacao: "Tia"
-    },    
+    },
+    
+    {
+        de: "Claudia",
+        texto: `Meu querido Diego ,parabéns pela sua formatura! ❤️ Que alegria ver você conquistando mais essa etapa tão importante da sua vida. Que esse seja apenas o começo de muitas vitórias e realizações. Que Deus ilumine seus caminhos e abençoe cada novo passo.  Muito feliz por você!!❤️🎓`,
+        relacao: "Tia"
+    },
+    
+    {
+        de: "Neusa",
+        texto: `Diego parabéns pela dura vitória, pela sua conquista, 
+Que  Deus te abençoe, e que Maria o cubra com seu manto sagrado. 
+É muito bom ter esse profissional de garra na nossa família. Tia Neusa que te adimira muuuuito. ❤️🫶🌻`,
+        relacao: "Tia"
+    },
+    
+    {
+        de: "Leninha",
+        texto: `Meu querido sobrinho!
+
+Hoje é um dia muito especial, cheio de emoções e lembranças. A aula da saudade marca o fim de uma etapa muito importante da sua vida e o início de uma nova caminhada. Que você guarde com carinho cada amizade, cada aprendizado e cada momento vivido.
+
+Tenho muito orgulho de você e desejo que seu futuro seja repleto de conquistas, alegrias e realizações. Nunca deixe de acreditar nos seus sonhos e de lutar por aquilo que deseja.
+
+Que Deus ilumine seus passos e abençoe sempre sua caminhada. Parabéns por essa conquista! Tenho muito orgulho de você! ❤️`,
+        relacao: "Tia"
+    },      
 
     {
         de: "Maria Eduarda",
         texto: `Diego, parabéns por essa conquista tão especial! 🎓🦷 Hoje é dia de celebrar todo o esforço, dedicação e a determinação que te trouxeram até aqui. Que essa seja apenas a primeira de muitas realizações na sua vida profissional. Que Deus abençoe seus caminhos, ilumine suas escolhas e que nunca faltem oportunidades para você crescer e alcançar seus sonhos. Que sua trajetória na odontologia seja de muito sucesso e que você tenha muito orgulho de tudo que ainda vai conquistar. Você merece! Parabéns, doutor! ❤️👏`,
         relacao: "Cunhada"
     },
+
+    {
+        de: "Gabriel",
+        texto: `Parabéns Diego...
+Felicidades pela sua formatura, tudo de bom para vc nessa nova fase,
+Que Deus possa te abençoar muito 🙏🏻🙏🏻🙏🏻`,
+        relacao: "Primo"
+    },
+
+    {
+        de: "Tati, Darci, Ana Laura e Heitor",
+        texto: `Diego,
+
+Hoje é dia de celebrar não apenas a conquista de um diploma, mas toda a caminhada que trouxe você até aqui. Quem te conhece sabe de cada esforço, cada desafio superado e cada renúncia que foram necessários para chegar a este momento. Mas, acima de tudo, sabe que você nunca deixou de acreditar no seu sonho.
+
+Que alegria ver você realizando mais essa conquista! Que Deus continue guiando seus passos, abrindo portas e iluminando seu caminho. Que essa seja apenas uma de muitas realizações e que nunca faltem motivos para se orgulhar da sua história.
+
+Saiba que estamos muito felizes por você e torcendo para que seu futuro seja repleto de bênçãos, oportunidades e sucesso. Você merece tudo de melhor!
+
+Parabéns, primo! Temos muito orgulho de você! ❤️🎓
+
+Com carinho,`,
+        relacao: "Primo"
+    },
+    
+    {
+        de: "Ana Clara",
+        texto: `Parabéns pela formatura!
+Ver toda a sua dedicação se transformar nessa conquista incrível enche toda a nossa família de orgulho. Que você tenha muito sucesso e transforme muitos sorrisos nessa nova jornada na Odontologia!
+Com muito carinho`,
+        relacao: "Prima"
+    },    
 
     {
         de: "João Vitor",
