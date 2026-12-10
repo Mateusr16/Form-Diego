@@ -301,6 +301,12 @@ Você merece cada conquista! Parabéns, gato! Que venham muitos motivos para com
     },
 
     {
+        de: "Luisa",
+        texto: `Diego,não poderia deixar de passar aqui para te desejar os parabéns por esse momento tão especial!Fico muito feliz em ver você realizando mais essa conquista! Que orgulho de ver você chegando até aqui! Que Deus continue iluminando seus caminhos, abençoando suas escolhas e te dando forças para conquistar tudo aquilo que ainda sonha!Saiba que, mesmo com a correria da vida, torço muito por você e quero te ver sempre vencendo e sendo feliz.Que essa nova etapa seja repleta de coisas boas e oportunidades incríveis! Você merece muito! Parabéns pela formatura! ❤️🎓`,
+        relacao: "Amiga"
+    },        
+
+    {
         de: "Bruna",
         texto: `Querido Diego,
 
