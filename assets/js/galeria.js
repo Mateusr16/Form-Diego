@@ -1,6 +1,6 @@
 /* ARQUIVO GERADO AUTOMATICAMENTE — não edite à mão.
    Rode "atualizar-galeria.bat" (duplo clique) para atualizar esta lista.
-   Última atualização: 08/12/2026 22:40 */
+   Última atualização: 09/12/2026 23:36 */
 window.GALERIA = {
  "fotos": {
   "1-faculdade": [
@@ -21,7 +21,13 @@ window.GALERIA = {
    "WhatsApp Image 2026-12-08 at 22.02.11 (6).jpeg",
    "WhatsApp Image 2026-12-08 at 22.02.11 (7).jpeg",
    "WhatsApp Image 2026-12-08 at 22.02.11 (8).jpeg",
-   "WhatsApp Image 2026-12-08 at 22.02.11.jpeg"
+   "WhatsApp Image 2026-12-08 at 22.02.11.jpeg",
+   "WhatsApp Image 2026-12-09 at 19.21.25 (1).jpeg",
+   "WhatsApp Image 2026-12-09 at 19.21.25 (2).jpeg",
+   "WhatsApp Image 2026-12-09 at 19.21.25 (3).jpeg",
+   "WhatsApp Image 2026-12-09 at 19.21.25.jpeg",
+   "WhatsApp Image 2026-12-09 at 19.21.26 (1).jpeg",
+   "WhatsApp Image 2026-12-09 at 19.21.26.jpeg"
   ],
   "3-familia": [
    "WhatsApp Image 2026-12-08 at 20.59.11 (1).jpeg",
@@ -31,7 +37,43 @@ window.GALERIA = {
    "WhatsApp Image 2026-12-08 at 20.59.11.jpeg",
    "WhatsApp Image 2026-12-08 at 20.59.12 (1).jpeg",
    "WhatsApp Image 2026-12-08 at 20.59.12 (2).jpeg",
-   "WhatsApp Image 2026-12-08 at 20.59.12.jpeg"
+   "WhatsApp Image 2026-12-08 at 20.59.12.jpeg",
+   "WhatsApp Image 2026-12-08 at 22.14.12 (1).jpeg",
+   "WhatsApp Image 2026-12-08 at 22.14.12.jpeg",
+   "WhatsApp Image 2026-12-08 at 22.14.13.jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.50.jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.51 (1).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.51.jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.52 (1).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.52 (2).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.52 (3).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.52 (4).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.52 (5).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.52.jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.53 (1).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.53 (2).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.53 (3).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.53 (5).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.11.53.jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.28 (1).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.28 (2).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.28 (3).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.28.jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.29 (1).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.29 (2).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.29 (3).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.29 (4).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.29 (5).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.29.jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.30 (1).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.30 (2).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.30 (3).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.30 (4).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.30 (5).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.30.jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.31 (1).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.31 (2).jpeg",
+   "WhatsApp Image 2026-12-09 at 21.12.31.jpeg"
   ]
  },
  "videos": [],
