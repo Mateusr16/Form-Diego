@@ -67,15 +67,17 @@ if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // s
 scrollTo(0, 0);
 const stage = $("stage"), tela = $("corredor"), cx = tela.getContext("2d", { alpha: false }), trilho = $("trilho"), entrada = $("entrada");
 const toque = matchMedia("(pointer:coarse)").matches;
-const VEL = 1.5;          // unidades do corredor andadas por pixel rolado
-const LONGE = 4600;       // a partir daqui some na névoa
+const VEL = 2.2;          // unidades do corredor andadas por pixel rolado
 const SEG = 700;          // distância entre as luzes do teto e entre as emendas da parede
-const VAO = 760;          // espaço mínimo entre duas mensagens penduradas
+// espaço entre quadros e entre mensagens: é FIXO. Cada foto ou mensagem nova deixa o corredor mais comprido.
+const ESPACO_FOTO = { celular: 640, pc: 700 }, ESPACO_MSG = 1150;
 const GIRO = 68 * Math.PI / 180;   // ângulo dos quadros (90 = colado na parede)
 const ESCURO = "rgb(12,6,8)";
 // quanto a névoa cobre um ponto à distância r da câmera (0 = nada, 1 = tudo)
 const nevoa = r => { const t = clamp((-r - 900) / (LONGE - 1200), 0, 1); return t * t * (3 - 2 * t); };
 
+let LONGE = 4600;         // a partir daqui some na névoa (no celular é mais perto, para mostrar menos coisa de uma vez)
+let vazio = null;         // moldura vazia, usada até a foto chegar
 let vw = 0, vh = 0, D = 1, limiteD = 2, P, W, H, FH, S, CW, FIO, Z0, zFim, camMax = 0, margem = 0;
 let cenario = null, objs = [], cur = 0, ox = 0, oy = 0, cxd = 0, cyd = 0, aberto = false;
 
@@ -87,7 +89,7 @@ const niveis = c => {
   return l;
 };
 // sombra macia feita de retângulos empilhados (shadowBlur trava celular lento)
-const sombra = (g, x, y, w, h, raio, a) => { g.fillStyle = `rgba(0,0,0,${a / 8})`; for (let i = 0; i < 8; i++) { const e = raio * (1 - i / 4); g.fillRect(x - e, y - e, w + e * 2, h + e * 2); } };
+const sombra = (g, x, y, w, h, raio, a) => { g.fillStyle = `rgba(0,0,0,${a / 20})`; for (let i = 0; i < 20; i++) { const e = raio * (1 - i / 10); g.fillRect(x - e, y - e, w + e * 2, h + e * 2); } };
 const nivel = (l, escala) => escala > .62 ? l[0] : escala > .3 ? l[1] : l[2];
 
 /* ---------- cenário parado: paredes, chão e teto com a névoa, pintado uma vez só ---------- */
@@ -196,21 +198,29 @@ async function abrirFoto(src, altura) {
 const abrirVideo = src => new Promise((ok, erro) => { const m = document.createElement("video"); m.muted = true; m.playsInline = true; m.preload = "auto"; m.onloadeddata = () => ok(m); m.onerror = erro; m.src = src + "#t=0.8"; });
 const largDe = m => m.naturalWidth || m.videoWidth || m.width, altDe = m => m.naturalHeight || m.videoHeight || m.height;
 
-/* carregam duas por vez, as mais próximas primeiro; a original é descartada depois de virar quadro */
+/* só ficam na memória as fotos perto de você: carregam antes de aparecer e saem depois que ficam para trás.
+   Assim dá para ter centenas de fotos sem pesar no celular. */
 let carregando = 0;
+function esvaziar(o) {
+  o.sp.forEach(c => c.width = c.height = 0); o.cheio = o.pediu = false;
+  if (vazio && !o.it.leg) { o.w = vazio.w; o.h = vazio.h; o.sp = vazio.sp; encostar(o); } else fazerQuadro(o, null);
+}
 function carregarFotos() {
+  const dist = o => o.z + cur;
+  for (const o of objs) if (o.cheio && (dist(o) < -12000 || dist(o) > 5000)) esvaziar(o);
   while (carregando < 2) {
-    const prox = objs.filter(o => o.tipo === "quadro" && !o.pediu && o.it.tipo !== "vazio")
-      .sort((a, b) => Math.abs(a.z + cur + 600) - Math.abs(b.z + cur + 600))[0];
+    const prox = objs.filter(o => o.tipo === "quadro" && !o.pediu && o.it.tipo !== "vazio" && dist(o) > -9000 && dist(o) < 3500)
+      .sort((a, b) => Math.abs(dist(a) + 600) - Math.abs(dist(b) + 600))[0];
     if (!prox) return;
     prox.pediu = true; carregando++;
     const it = prox.it;
     (it.tipo === "video" && !it.capa ? abrirVideo(it.src) : abrirFoto(it.capa || it.src, FH * 1.7))
-      .then(m => { if (objs.includes(prox)) fazerQuadro(prox, m, largDe(m), altDe(m)); if (m.close) m.close(); })
+      .then(m => { if (objs.includes(prox)) { fazerQuadro(prox, m, largDe(m), altDe(m)); prox.cheio = true; } if (m.close) m.close(); })
       .catch(() => {})                                   // foto com problema: fica a moldura vazia
-      .then(() => setTimeout(() => { carregando--; carregarFotos(); }, 60));
+      .then(() => setTimeout(() => { carregando--; carregarFotos(); }, 90));
   }
 }
+setInterval(carregarFotos, 300);
 
 /* ---------- figuras: recados e capítulos pendurados ---------- */
 const DM = '"DM Sans",sans-serif', CG = '"Cormorant Garamond",serif';
@@ -251,7 +261,7 @@ function fazerCartao(o) {
   const nt = o.nt, cap = nt.tipo === "capitulo", M = 34, pad = CW < 330 ? 20 : 26, q = clamp(D, 1.25, 2);
   const med = novaTela(1, 1).getContext("2d");
   med.font = `300 15px ${DM}`;
-  const linhas = quebrar(med, cap ? nt.t.texto || "" : nt.r.texto, CW - pad * 2, 9), alt = cap ? 24 : 23;
+  const linhas = quebrar(med, cap ? nt.t.texto || "" : nt.r.texto, CW - pad * 2, vw < 720 ? 6 : 9), alt = cap ? 24 : 23;
   const topo = cap ? 148 : 62, ch = topo + linhas.length * alt + (cap ? 22 : 72);
   o.w = CW; o.h = ch; o.M = M;
   const c = novaTela((CW + M * 2) * q, (FIO + ch + M * 2) * q), g = c.getContext("2d");
@@ -338,20 +348,22 @@ function montar() {
   P = Math.round(clamp(vh * 1.05, 560, 1000));
   W = Math.round(clamp(vw * 1.15, 560, 1700));
   H = Math.round(clamp(vh * 1.08, 620, 1100));
-  S = Math.round(Math.max(clamp(W * .36, 330, 560), notas.length * VAO / naParede.length));   // distância entre quadros
+  LONGE = celular ? 3500 : 4600;
+  S = Math.round(Math.max(celular ? ESPACO_FOTO.celular : ESPACO_FOTO.pc, notas.length * ESPACO_MSG / naParede.length));   // distância entre quadros
   FH = Math.round(H * (celular ? .34 : .38));            // altura das fotos
-  CW = Math.round(clamp(vw * .8, 270, 410)); FIO = Math.round(H * (celular ? .1 : .14));
-  Z0 = -Math.round(P * .55 + 520);
+  CW = Math.round(clamp(vw * .8, 270, 410)); FIO = Math.round(H * (celular ? .07 : .14));
+  Z0 = -Math.round(P * .55 + 520 + S * .7);
   zFim = Z0 - naParede.length * S - Math.round(S * .4);
 
-  let vazio = null;
+  vazio = null;
   objs = naParede.map((it, i) => {
-    const o = { tipo: "quadro", it, z: Z0 - i * S, lado: i % 2 ? 1 : -1, y: -H * .03 };
-    if (vazio) { o.w = vazio.w; o.h = vazio.h; o.sp = vazio.sp; encostar(o); } else { fazerQuadro(o, null); if (!it.leg) vazio = o; }   // moldura vazia até a foto chegar
+    const o = { tipo: "quadro", it, z: Z0 - i * S, lado: i % 2 ? 1 : -1, y: H * (celular ? .085 : -.03) };   // no celular: mensagens em cima, quadros embaixo
+    if (vazio) { o.w = vazio.w; o.h = vazio.h; o.sp = vazio.sp; encostar(o); } else { fazerQuadro(o, null); if (!it.leg) vazio = { w: o.w, h: o.h, sp: o.sp }; }   // moldura vazia até a foto chegar
     return o;
   });
-  const vao = (Z0 - zFim - S * 1.6) / Math.max(1, notas.length);   // a última mensagem fica antes da parede do fundo
-  notas.forEach((nt, k) => objs.push({ tipo: "cartao", nt, k, z: Z0 - S * .7 - k * vao, x: (k % 2 ? 1 : -1) * W * (celular ? .07 : .2) }));
+  // cada mensagem fica um pouco antes de um quadro: você lê, passa por ela, e a foto aparece livre
+  const cada = Math.max(1, naParede.length / Math.max(1, notas.length)), vao = naParede.length * S / Math.max(1, notas.length);
+  notas.forEach((nt, k) => objs.push({ tipo: "cartao", nt, k, z: Z0 + S * .7 - (naParede.length >= notas.length ? Math.round(k * cada) * S : k * vao), x: (k % 2 ? 1 : -1) * W * (celular ? .07 : .2) }));
   objs.sort((a, b) => a.z - b.z);                         // de longe para perto
   fundo = null;
   pintarCenario();
@@ -418,7 +430,8 @@ function desenharCorredor(agora) {
     cx.globalAlpha = 1 - nevoa(zFim + cur); cx.drawImage(fundo, x, y, W * s, H * s);
   }
 
-  const passo = D >= 1.5 ? 2 : 1;
+  const passo = (D >= 1.5 ? 2 : 1) + (toque && andando ? 1 : 0);   // andando, menos detalhe e mais fluidez
+  const nomeNaFrente = clamp(1 - (cur - P * .12) / (P * .4), 0, 1);   // as mensagens só aparecem depois que o nome da abertura some
   for (const o of objs) {
     if (o.tipo !== "quadro") continue;
     const l = 1 - nevoa(o.z + cur);
@@ -442,7 +455,7 @@ function desenharCorredor(agora) {
       const s = P / (P - r) * D; o.vivo = 1;
       tiras(nivel(o.sp, s * o.h / o.sp[0].height * .75), o.x, o.y, o.z, ang, o.w, o.h, passo, l);
     } else {
-      const op = clamp(1 - (r + P * .05) / (P * (vw < 720 ? .16 : .35)), 0, 1);   // some ao passar por ele
+      const op = clamp(1 - (r + P * .05) / (P * (vw < 720 ? .16 : .35)), 0, 1) * (1 - nomeNaFrente);   // some ao passar por ele
       if (op < .01) continue;
       if (!o.sp) { if (feitos++) continue; fazerCartao(o); }    // no máximo um cartão novo por quadro de animação
       const s = P / (P - r) * D, gira = calmo ? 0 : .031 * Math.sin(agora / 1114 + o.k * 1.5);
@@ -484,13 +497,14 @@ if (!toque && !calmo) addEventListener("mousemove", e => {
   tela.style.cursor = achar(e) ? "pointer" : "";
 }, { passive: true });
 
-let tAnt = performance.now(), lentos = 0;
+let tAnt = performance.now(), lentos = 0, andando = false, inicio = 0;
 function andar(agora) {
   requestAnimationFrame(andar);
   const dt = clamp(agora - tAnt, 0, 1000); tAnt = agora;
   const y = scrollY, alvo = clamp(y * VEL, 0, camMax), suave = v => calmo ? 1 : 1 - Math.pow(1 - v, dt / 16.7);
   cur += (alvo - cur) * suave(toque ? .16 : .085);         // suavidade igual em qualquer taxa de quadros
   if (Math.abs(alvo - cur) < .05) cur = alvo;
+  andando = Math.abs(alvo - cur) > 3;
   lookX += (alvoX - lookX) * suave(.05); lookY += (alvoY - lookY) * suave(.05);
   ox = lookX; oy = lookY + (calmo ? 0 : Math.sin(cur / 140) * Math.min(4, Math.abs(alvo - cur) * .04));   // balanço dos passos
 
@@ -505,7 +519,8 @@ function andar(agora) {
   if (aberto && y < camMax / VEL + vh * 1.3) {
     desenharCorredor(agora);
     // aparelho lento: diminui a resolução sozinho
-    if (carregando) lentos = 0; else if (dt > 26 && dt < 120) lentos++; else if (lentos > 0) lentos -= .5;
+    if (!inicio) inicio = agora;
+    if (agora - inicio < 4000) lentos = 0; else if (dt > 26 && dt < 120) lentos++; else if (lentos > 0) lentos -= .5;
     if (lentos > 45 && D > 1.25) { lentos = 0; baixarResolucao(); }
   }
   particulas(dt);

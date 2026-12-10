@@ -1,5 +1,15 @@
 # Diário de bordo — Memórias da Formatura (Odontologia)
 
+## 09/12/2026 — Corredor com espaço fixo (mensagens e fotos desembolaram)
+- **Problema (print do Mateus no celular):** tudo muito junto. O comprimento do corredor era dividido pelas fotos; ao passar de 24 para 66 fotos, a distância entre elas no celular caiu de 1077 para 392.
+- **Agora o espaço é fixo** (`ESPACO_FOTO` e `ESPACO_MSG`, no app.js): cada foto ou mensagem nova deixa o corredor mais comprido, sem apertar as outras.
+- No celular: mensagens em cima e quadros embaixo, prévia da mensagem com até 6 linhas (o toque abre inteira) e menos itens visíveis ao longe.
+- Cada rolada anda mais (VEL 1.5 -> 2.2), para o corredor maior não cansar. As mensagens só aparecem depois que o nome da abertura some.
+- Só as fotos próximas ficam na memória. A queda automática de resolução em aparelho lento voltou a funcionar (parava enquanto havia foto carregando).
+- Versão dos arquivos: `?v=4`.
+- Testado simulando 390x844, 360x640, 1366x768 e abrindo o arquivo direto. Celular normal: ~58 quadros/s rolando. Processador 4x mais lento, rolagem rápida: 24 a 39 (a versão publicada deu 22 a 28 no mesmo teste).
+- **Pendência:** conferir no celular real depois de publicar.
+
 ## 09/12/2026 — Corredor refeito para o celular
 - **Problema (celular do Mateus, Android/Chrome):** pedaços do corredor e da abertura sumiam e a rolagem pulava. Causa: o CSS 3D criava dezenas de camadas grandes e estourava a memória de vídeo. Além disso, a barra de endereço aparecendo/sumindo remontava o corredor durante a rolagem.
 - **Solução:** o corredor inteiro é desenhado num único canvas 2D (`#corredor`, em app.js). Continua abrindo com dois cliques no index.html. O palco usa a altura 100lvh e não remonta quando a barra de endereço muda.
